@@ -83,12 +83,12 @@ AgentScenario  (part de B — table scenario_agent)
      └─ warning_signals[] {id, text}  ex. S1 « Pièce jointe à double extension »
 
 ResultatPartie  (table resultats_parties, insertion seule)
- ├─ id (UUID généré côté client), pseudo, scenario_id, scenario_version, app_version
+ ├─ id (UUID généré côté client), pseudo, scenario_id, scenario_version
  ├─ played_at, duration_seconds, score, quota_reached, timer_expired
  └─ decisions[] {email_id, decision_taken, expected_decision, decision_time_ms}
 ```
 
-- **Versioning** : la clé est `(id, version)` et `status` vaut `draft` ou `published`. Une version publiée n'est plus jamais modifiée : on en publie une nouvelle. Les résultats pointent vers `(scenario_id, scenario_version)`.
+- **Versioning** : la clé est `(id, version)`. Un scénario inséré n'est plus jamais modifié : pour le corriger, on insère une nouvelle version. Les résultats pointent vers `(scenario_id, scenario_version)`.
 - `etait_correcte` n'est plus stocké. On le calcule en comparant `decision_taken` à `expected_decision`.
 
 ### Matrice de score (à affiner en playtest)
