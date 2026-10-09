@@ -4,7 +4,7 @@
 
 ## Concept en une phrase
 
-Deux joueurs, deux téléphones, un seul objectif. Le **Joueur A** (l'Analyste) reçoit des emails dans une boîte de réception simulée. Le **Joueur B** (l'Agent Sécurité) détient le référentiel légitime du jour : domaines officiels, annuaire, procédures, signaux d'alerte. Ils se parlent **à voix haute**, dans la même pièce, pour décider de chaque email : Accepter, Rejeter ou Signaler. Ils jouent sous quota et sous timer, façon *Papers, Please*.
+Deux joueurs, deux téléphones, un seul objectif. Le **Joueur A** (l'Analyste) reçoit des emails dans une boîte de réception simulée. Le **Joueur B** (l'Agent Sécurité) détient le référentiel légitime du jour : domaines officiels, annuaire, procédures, signaux d'alerte. Ils se parlent **à voix haute**, dans la même pièce, pour décider de chaque email : Accepter ou Signaler. Ils jouent sous quota et sous timer, façon *Papers, Please*.
 
 Le découplage de l'information est le moteur du jeu : A voit l'email, B voit le référentiel, et aucun des deux ne peut décider seul.
 
@@ -69,7 +69,7 @@ AnalystScenario  (part de A — table scenario_analyste)
      ├─ id, sender {name, address}, subject, body, attachments[], links[]
      ├─ category          (typosquatting, usurpation RH, pièce jointe piégée…)
      ├─ visible_clues[]
-     ├─ expected_decision (accept | reject | report)       ┐
+     ├─ expected_decision (accept | report)                ┐
      ├─ explanation                                         │ corrigé : jamais
      ├─ business_consequence (si faux positif)              │ affiché avant
      └─ referential_rule_ids[] (règles de B concernées)     ┘ la décision
@@ -95,10 +95,9 @@ ResultatPartie  (table resultats_parties, insertion seule)
 | Email | Décision | Points |
 |---|---|---|
 | Phishing | Signaler | +2 |
-| Phishing | Rejeter | +1 (« bloqué, mais la sécurité n'est pas prévenue ») |
 | Phishing | Accepter | −2 |
 | Légitime | Accepter | +1 |
-| Légitime | Rejeter ou Signaler | −1, avec affichage de `business_consequence` (faux positif) |
+| Légitime | Signaler | −1, avec affichage de `business_consequence` (faux positif) |
 | — | Rapidité | Bonus |
 
 ---
@@ -108,7 +107,7 @@ ResultatPartie  (table resultats_parties, insertion seule)
 1. Un email arrive dans la boîte de A. Le timer local tourne : il est calculé à partir de l'heure de début, en déduisant les pauses.
 2. A décrit à voix haute ce qu'il voit : expéditeur, sujet, liens, pièces jointes.
 3. B consulte le référentiel du jour, puis confirme ou infirme la légitimité de l'email.
-4. A saisit la décision commune : **Accepter / Rejeter / Signaler**.
+4. A saisit la décision commune : **Accepter / Signaler**.
 5. **Feedback immédiat**, timer en pause : bonne ou mauvaise décision, `explanation`, et règles de B concernées (« la règle P1 permettait de le repérer »). En cas de faux positif, la conséquence métier s'affiche.
 6. La journée se poursuit jusqu'au quota ou jusqu'à la fin du timer.
 7. **Fin de journée** : récapitulatif (score, quota, erreurs par catégorie), puis envoi du résultat.
@@ -138,7 +137,7 @@ ResultatPartie  (table resultats_parties, insertion seule)
 ### MVP
 - Journée 0 (tutoriel, 4 ou 5 emails, sans timer) et 2 journées de 6 à 8 emails, chacune avec son référentiel B
 - Accueil : consentement et pseudo côté A, choix du rôle, choix du scénario, code de version
-- A : liste des emails, détail, Accepter / Rejeter / Signaler, **feedback après chaque email**, timer, quota, récapitulatif de fin de journée
+- A : liste des emails, détail, Accepter / Signaler, **feedback après chaque email**, timer, quota, récapitulatif de fin de journée
 - B : référentiel du jour en onglets, recherche, nouveautés du jour mises en évidence
 - Score testé, envoi via la file d'attente, copie embarquée
 - Android et iOS
