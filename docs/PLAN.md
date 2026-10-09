@@ -4,9 +4,9 @@
 
 ## Concept en une phrase
 
-Deux joueurs, deux téléphones, un seul objectif. Le **Joueur A** (l'Analyste) reçoit des emails dans une boîte de réception simulée. Le **Joueur B** (l'Agent Sécurité) détient le référentiel légitime du jour : domaines officiels, annuaire, procédures, signaux d'alerte. Ils se parlent **à voix haute**, dans la même pièce, pour décider de chaque email : Accepter ou Signaler. Ils jouent sous quota et sous timer, façon *Papers, Please*.
+Deux joueurs, deux téléphones, un seul objectif. L'**Utilisateur** reçoit des emails dans une boîte de réception simulée. La **DSI** détient le référentiel légitime du jour : domaines officiels, annuaire, procédures, signaux d'alerte. Ils se parlent **à voix haute**, dans la même pièce, pour décider de chaque email : Accepter ou Signaler. Ils jouent sous quota et sous timer, façon *Papers, Please*.
 
-Le découplage de l'information est le moteur du jeu : A voit l'email, B voit le référentiel, et aucun des deux ne peut décider seul.
+Le découplage de l'information est le moteur du jeu : l'Utilisateur voit l'email, la DSI voit le référentiel, et aucun des deux ne peut décider seul.
 
 ---
 
@@ -18,32 +18,32 @@ Le découplage de l'information est le moteur du jeu : A voit l'email, B voit le
 | Démarrage | Écran local sur chaque téléphone : choix du rôle, puis choix du même scénario (sans code de session). Un **code de version** (ex. « tutoriel · v1 ») s'affiche sur les deux écrans et se vérifie à l'oral au top départ. |
 | Backend | **Supabase** (Postgres et API générée automatiquement), accepté par l'UE. Pas de code serveur maison. |
 | Plateformes | **Android et iOS natifs**. Il y a un Android et un iPhone pour les tests, et un Mac pour compiler iOS avec un Apple ID gratuit (l'app expire au bout de 7 jours). Linux desktop sert au développement. |
-| Corrigé | Embarqué sur le téléphone de A (`expected_decision`, `explanation`…) et **jamais affiché avant la décision**. Un joueur qui inspecte le trafic réseau pourrait tricher : on l'assume comme limite dans le rapport. |
+| Corrigé | Embarqué sur le téléphone de l'Utilisateur (`expected_decision`, `explanation`…) et **jamais affiché avant la décision**. Un joueur qui inspecte le trafic réseau pourrait tricher : on l'assume comme limite dans le rapport. |
 | Feedback | **Après chaque email**, avec le timer en pause, plus un récapitulatif en fin de journée. |
-| Référentiel de B | **Change à chaque journée** (règles du jour). B n'a jamais besoin de savoir quel email A regarde. |
+| Référentiel de la DSI | **Change à chaque journée** (règles du jour). La DSI n'a jamais besoin de savoir quel email l'Utilisateur regarde. |
 | Données joueurs | Un **pseudo**, utilisé **seulement pour l'analyse**. Il n'est jamais relu par l'app : les résultats sont en écriture seule. |
 
 ### Conséquences sur l'architecture
-- **Tout l'état de la partie vit sur le téléphone de A** : décisions, score, envoi du résultat. Celui de B sert de lecteur du référentiel du jour, et le timer de B est seulement indicatif.
+- **Tout l'état de la partie vit sur le téléphone de l'Utilisateur** : décisions, score, envoi du résultat. Celui de la DSI sert de lecteur du référentiel du jour, et le timer de la DSI est seulement indicatif.
 - Le réseau ne sert qu'à deux moments : **au chargement du scénario** et **à l'envoi du résultat**. La partie elle-même tourne entièrement en local.
 
 ```mermaid
 flowchart LR
-    subgraph A [Téléphone A - Analyste]
-        UIA[Boîte mail + décisions + score]
+    subgraph U ["Téléphone de l'Utilisateur"]
+        UIU[Boîte mail + décisions + score]
     end
-    subgraph B [Téléphone B - Agent Sécurité]
-        UIB[Référentiel du jour]
+    subgraph D ["Téléphone de la DSI"]
+        UID[Référentiel du jour]
     end
     subgraph S [Supabase]
-        SA[(scenario_analyste)]
-        SB[(scenario_agent)]
+        SU[(scenario_utilisateur)]
+        SD[(scenario_dsi)]
         R[(resultats_parties)]
     end
-    SA -- lecture --> UIA
-    SB -- lecture --> UIB
-    UIA -- insertion seule --> R
-    A <-. oral .-> B
+    SU -- lecture --> UIU
+    SD -- lecture --> UID
+    UIU -- insertion seule --> R
+    U <-. oral .-> D
 ```
 
 ---
@@ -52,10 +52,10 @@ flowchart LR
 
 - **Client** : Flutter, `flutter_riverpod`, `go_router`, `supabase_flutter`, `freezed` avec `json_serializable`.
 - **Serveur** : Supabase, projet en **région UE**. Trois tables :
-  - `scenario_analyste` : la part de A (emails et corrigé) ;
-  - `scenario_agent` : la part de B (référentiel du jour) ;
+  - `scenario_utilisateur` : la part de l'Utilisateur (emails et corrigé) ;
+  - `scenario_dsi` : la part de la DSI (référentiel du jour) ;
   - `resultats_parties` : les résultats envoyés en fin de partie.
-- **Contenu** : les scénarios sont **rédigés en JSON dans le repo** (une part A et une part B par scénario). Ils sont versionnés, relus et validés par des tests, puis publiés vers Supabase. Les mêmes fichiers servent de **copie embarquée hors-ligne** dans l'app.
+- **Contenu** : les scénarios sont **rédigés en JSON dans le repo** (une part Utilisateur et une part DSI par scénario). Ils sont versionnés, relus et validés par des tests, puis publiés vers Supabase. Les mêmes fichiers servent de **copie embarquée hors-ligne** dans l'app.
 - **Clés** : seule la clé publishable Supabase est utilisée côté client, et aucune clé n'est commitée dans le repo.
 
 ---
@@ -63,7 +63,7 @@ flowchart LR
 ## 3. Modèle de données (v2)
 
 ```
-AnalystScenario  (part de A — table scenario_analyste)
+UserScenario  (part de l'Utilisateur — table scenario_utilisateur)
  ├─ id, version, title, difficulty, required_quota, time_limit_seconds
  └─ emails[]
      ├─ id, sender {name, address}, subject, body, attachments[], links[]
@@ -72,9 +72,9 @@ AnalystScenario  (part de A — table scenario_analyste)
      ├─ expected_decision (accept | report)                ┐
      ├─ explanation                                         │ corrigé : jamais
      ├─ business_consequence (si faux positif)              │ affiché avant
-     └─ referential_rule_ids[] (règles de B concernées)     ┘ la décision
+     └─ referential_rule_ids[] (règles DSI concernées)      ┘ la décision
 
-AgentScenario  (part de B — table scenario_agent)
+DsiScenario  (part de la DSI — table scenario_dsi)
  ├─ id, version, title
  └─ referential
      ├─ official_domains[]
@@ -104,11 +104,11 @@ ResultatPartie  (table resultats_parties, insertion seule)
 
 ## 4. Boucle de jeu
 
-1. Un email arrive dans la boîte de A. Le timer local tourne : il est calculé à partir de l'heure de début, en déduisant les pauses.
-2. A décrit à voix haute ce qu'il voit : expéditeur, sujet, liens, pièces jointes.
-3. B consulte le référentiel du jour, puis confirme ou infirme la légitimité de l'email.
-4. A saisit la décision commune : **Accepter / Signaler**.
-5. **Feedback immédiat**, timer en pause : bonne ou mauvaise décision, `explanation`, et règles de B concernées (« la règle P1 permettait de le repérer »). En cas de faux positif, la conséquence métier s'affiche.
+1. Un email arrive dans la boîte de l'Utilisateur. Le timer local tourne : il est calculé à partir de l'heure de début, en déduisant les pauses.
+2. L'Utilisateur décrit à voix haute ce qu'il voit : expéditeur, sujet, liens, pièces jointes.
+3. La DSI consulte le référentiel du jour, puis confirme ou infirme la légitimité de l'email.
+4. L'Utilisateur saisit la décision commune : **Accepter / Signaler**.
+5. **Feedback immédiat**, timer en pause : bonne ou mauvaise décision, `explanation`, et règles de la DSI concernées (« la règle P1 permettait de le repérer »). En cas de faux positif, la conséquence métier s'affiche.
 6. La journée se poursuit jusqu'au quota ou jusqu'à la fin du timer.
 7. **Fin de journée** : récapitulatif (score, quota, erreurs par catégorie), puis envoi du résultat.
 
@@ -122,30 +122,30 @@ ResultatPartie  (table resultats_parties, insertion seule)
 
 ## 6. Tester à deux pendant le développement
 
-- **Rôle B en desktop Linux** et **rôle A sur le téléphone Android** (ou l'émulateur), en même temps.
+- **Rôle DSI en desktop Linux** et **rôle Utilisateur sur le téléphone Android** (ou l'émulateur), en même temps.
 - **Vue « split » de debug** (build debug uniquement) : les deux rôles côte à côte, pratique pour vérifier le contenu.
 - **Tests unitaires** :
-  - la validation des scénarios (ids uniques, règles citées présentes chez B, absence d'emails dans la part de B) ;
+  - la validation des scénarios (ids uniques, règles citées présentes chez la DSI, absence d'emails dans la part de la DSI) ;
   - le score ;
   - la file d'attente d'envoi.
-- **Tests de widgets** sur les parcours de A et de B, qui vérifient notamment que le corrigé n'est jamais affiché avant la décision.
+- **Tests de widgets** sur les parcours de l'Utilisateur et de la DSI, qui vérifient notamment que le corrigé n'est jamais affiché avant la décision.
 
 ---
 
 ## 7. Périmètre
 
 ### MVP
-- Journée 0 (tutoriel, 4 ou 5 emails, sans timer) et 2 journées de 6 à 8 emails, chacune avec son référentiel B
-- Accueil : consentement et pseudo côté A, choix du rôle, choix du scénario, code de version
-- A : liste des emails, détail, Accepter / Signaler, **feedback après chaque email**, timer, quota, récapitulatif de fin de journée
-- B : référentiel du jour en onglets, recherche, nouveautés du jour mises en évidence
+- Journée 0 (tutoriel, 4 ou 5 emails, sans timer) et 2 journées de 6 à 8 emails, chacune avec son référentiel DSI
+- Accueil : consentement et pseudo côté Utilisateur, choix du rôle, choix du scénario, code de version
+- Utilisateur : liste des emails, détail, Accepter / Signaler, **feedback après chaque email**, timer, quota, récapitulatif de fin de journée
+- DSI : référentiel du jour en onglets, recherche, nouveautés du jour mises en évidence
 - Score testé, envoi via la file d'attente, copie embarquée
 - Android et iOS
 
 ### À couper en priorité si ça dérape (dans cet ordre)
 1. La journée 2 (garder le tutoriel et la journée 1)
 2. Le build iOS natif (repli : Flutter web ouvert dans Safari sur l'iPhone)
-3. La recherche dans le référentiel de B (une liste simple suffit)
+3. La recherche dans le référentiel de la DSI (une liste simple suffit)
 4. Le récapitulatif détaillé de fin de journée (garder seulement le score)
 5. La vue split de debug
 
@@ -155,8 +155,8 @@ Journée 3, courte narration entre les journées (conséquences métier), mode r
 **À ne jamais couper** : le feedback après chaque email, qui est le cœur pédagogique, et le tutoriel.
 
 Répartition naturelle du travail :
-- **P1** : la boucle de A (boîte mail, décisions, feedback, score) ;
-- **P2** : l'écran de B, le contenu et Supabase.
+- **P1** : la boucle de l'Utilisateur (boîte mail, décisions, feedback, score) ;
+- **P2** : l'écran de la DSI, le contenu et Supabase.
 
 ---
 
@@ -187,6 +187,6 @@ Répartition naturelle du travail :
 
 ## 9. Limites assumées
 
-- Pas d'anti-triche : le corrigé est sur le téléphone de A, et la séparation A/B se fait côté client.
+- Pas d'anti-triche : le corrigé est sur le téléphone de l'Utilisateur, et la séparation Utilisateur/DSI se fait côté client.
 - Pas de synchro de progression : la partie repose sur la discipline orale du binôme, épaulée par le code de version.
 - Insertion anonyme des résultats : du spam reste possible, limité par les contraintes `CHECK`.

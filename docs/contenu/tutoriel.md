@@ -6,7 +6,7 @@
 
 Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme plus que des pièges subtils :
 
-1. A lit l'expéditeur **à voix haute**, B le cherche dans l'annuaire et les domaines officiels.
+1. L'Utilisateur lit l'expéditeur **à voix haute**, la DSI le cherche dans l'annuaire et les domaines officiels.
 2. Un email légitime peut avoir l'air alarmant : on ne signale pas un email sur une simple impression (faux positif).
 3. Trois techniques classiques, volontairement visibles : domaine imité, pièce jointe piégée, fraude au dirigeant.
 
@@ -20,7 +20,7 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 
 ---
 
-## Partie A — Emails (vus par l'Analyste)
+## Emails (vus par l'Utilisateur)
 
 ### Email 1 — Accepter
 
@@ -38,7 +38,7 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 - **Pièces jointes / liens** : aucun
 - **Catégorie** : légitime
 - **Indices visibles** : expéditrice connue, domaine officiel, aucune demande sensible
-- **Règles de B concernées** : annuaire (Claire Martin), domaine `nordaxis.example`
+- **Règles de la DSI concernées** : annuaire (Claire Martin), domaine `nordaxis.example`
 - **Explication (feedback)** : Claire Martin figure dans l'annuaire avec exactement cette adresse, et le domaine est officiel. L'email ne demande ni mot de passe, ni paiement, ni clic. C'est un message légitime : le bon réflexe est de vérifier l'expéditeur, pas de se méfier de tout.
 - **Conséquence métier si signalé** : Le message des RH a été mis en quarantaine par la sécurité : plusieurs collègues n'ont pas confirmé leur créneau et leurs entretiens ont dû être reprogrammés.
 
@@ -59,7 +59,7 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 - **Liens** : `http://n0rdaxis.example/compte/verification`
 - **Catégorie** : typosquatting (domaine imité)
 - **Indices visibles** : un zéro à la place du « o » dans le domaine, urgence, menace de blocage, demande de mot de passe
-- **Règles de B concernées** : P1, S1, S3
+- **Règles de la DSI concernées** : P1, S1, S3
 - **Explication (feedback)** : Le domaine `n0rdaxis.example` remplace le « o » par un zéro : il imite le domaine officiel sans l'être (S1). La DSI ne demande jamais de mot de passe par email (P1). L'urgence et la menace de blocage servent à empêcher de réfléchir (S3). Il faut le signaler pour que la sécurité puisse prévenir les autres employés.
 
 ### Email 3 — Accepter
@@ -79,7 +79,7 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 - **Liens** : `https://intranet.nordaxis.example/dsi/maintenance`
 - **Catégorie** : légitime
 - **Indices visibles** : mot « Important », lien dans l'email, thème informatique (comme l'email 2)
-- **Règles de B concernées** : annuaire (Hugo Bernard), domaine `intranet.nordaxis.example`, P4
+- **Règles de la DSI concernées** : annuaire (Hugo Bernard), domaine `intranet.nordaxis.example`, P4
 - **Explication (feedback)** : Il ressemble au précédent (informatique, « Important », un lien), mais tout se vérifie : Hugo Bernard est dans l'annuaire, le lien pointe vers l'intranet officiel, l'annonce arrive à l'avance (P4) et rien n'est demandé, surtout pas un mot de passe. Un lien ou un ton pressant ne suffisent pas à faire un phishing.
 - **Conséquence métier si signalé** : La sécurité a reçu des dizaines de signalements inutiles pour une annonce officielle, et l'équipe a perdu sa matinée à les traiter.
 
@@ -97,7 +97,7 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 - **Pièces jointes** : `Facture_2026-0912.pdf.exe`
 - **Catégorie** : pièce jointe piégée
 - **Indices visibles** : double extension « .pdf.exe », domaine inconnu, pression (pénalités, 24 h)
-- **Règles de B concernées** : P2, S1, S2
+- **Règles de la DSI concernées** : P2, S1, S2
 - **Explication (feedback)** : Le fichier se termine par « .exe » : c'est un programme déguisé en PDF (S2), qui s'exécuterait à l'ouverture. Le domaine `nordaxis-paiement.example` n'est pas officiel, il ajoute juste un mot au vrai nom (S1). Enfin, les factures fournisseurs passent uniquement par la plateforme achats, jamais par email (P2).
 
 ### Email 5 — Signaler
@@ -117,12 +117,12 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 - **Pièces jointes / liens** : aucun
 - **Catégorie** : usurpation de dirigeant (fraude au président)
 - **Indices visibles** : bon nom mais adresse de messagerie gratuite, virement urgent, secret demandé, refus d'être appelée
-- **Règles de B concernées** : P3, S3, S4
+- **Règles de la DSI concernées** : P3, S3, S4
 - **Explication (feedback)** : Sophie Laurent existe bien, mais son adresse officielle est `s.laurent@nordaxis.example`. Celle-ci vient d'une messagerie gratuite (S4). Un virement exceptionnel doit être confirmé par téléphone auprès de la direction financière (P3) : la demande de secret et le refus d'être appelée visent justement à empêcher cette vérification (S3). C'est la fraude au président, l'une des arnaques les plus coûteuses pour les entreprises.
 
 ---
 
-## Partie B — Référentiel du jour (vu par l'Agent Sécurité)
+## Référentiel du jour (vu par la DSI)
 
 ### Domaines officiels
 
