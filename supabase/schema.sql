@@ -1,9 +1,9 @@
 -- Schéma de la base Supabase
 --
 -- Trois tables :
---   scenario_analyste  : la part du Joueur A (emails + corrigé)   → lecture seule
---   scenario_agent     : la part du Joueur B (référentiel du jour) → lecture seule
---   resultats_parties  : un résultat par partie jouée              → écriture seule
+--   scenario_utilisateur : la part de l'Utilisateur (emails + corrigé) → lecture seule
+--   scenario_dsi         : la part de la DSI (référentiel du jour)     → lecture seule
+--   resultats_parties    : un résultat par partie jouée                → écriture seule
 --
 -- Principe de sécurité : la clé utilisée par l'app est publique, 
 -- n'importe qui peut l'extraire de l'APK. C'est donc la base qui
@@ -16,8 +16,8 @@
 -- Remise à zéro
 --
 -- drop table if exists public.resultats_parties;
--- drop table if exists public.scenario_analyste;
--- drop table if exists public.scenario_agent;
+-- drop table if exists public.scenario_utilisateur;
+-- drop table if exists public.scenario_dsi;
 
 
 -- 1. Scénarios
@@ -27,45 +27,45 @@
 -- nouvelle version (tutoriel v1 → tutoriel v2). Ainsi chaque résultat reste
 -- lié au contenu exact qui a été joué.
 
-create table public.scenario_analyste (
+create table public.scenario_utilisateur (
   id         text  not null,                    -- nom du scénario, ex. 'tutoriel'
   version    int   not null check (version > 0), -- 1, 2, 3… à chaque correction
   title      text  not null,                    -- nom affiché, ex. 'Journée 0 — Tutoriel'
-  content    jsonb not null,                    -- tout le contenu de A : emails + corrigé
+  content    jsonb not null,                    -- tout le contenu de l'Utilisateur : emails + corrigé
   created_at timestamptz not null default now(),
   primary key (id, version)                     -- un seul 'tutoriel v1' possible
 );
 
-create table public.scenario_agent (
-  id         text  not null,                    -- même id que côté A
-  version    int   not null check (version > 0), -- même version que côté A
+create table public.scenario_dsi (
+  id         text  not null,                    -- même id que côté Utilisateur
+  version    int   not null check (version > 0), -- même version que côté Utilisateur
   title      text  not null,
-  content    jsonb not null,                    -- tout le contenu de B : référentiel du jour
+  content    jsonb not null,                    -- tout le contenu de la DSI : référentiel du jour
   created_at timestamptz not null default now(),
   primary key (id, version)
 );
 
 -- On retire tous les droits par défaut, puis on autorise
 -- uniquement la lecture. Impossible d'ajouter, modifier ou supprimer.
-revoke all    on public.scenario_analyste, public.scenario_agent from anon, authenticated;
-grant  select on public.scenario_analyste, public.scenario_agent to   anon, authenticated;
+revoke all    on public.scenario_utilisateur, public.scenario_dsi from anon, authenticated;
+grant  select on public.scenario_utilisateur, public.scenario_dsi to   anon, authenticated;
 
 -- RLS activé = tout est refusé, sauf ce qu'une règle autorise.
-alter table public.scenario_analyste enable row level security;
-alter table public.scenario_agent    enable row level security;
+alter table public.scenario_utilisateur enable row level security;
+alter table public.scenario_dsi         enable row level security;
 
 -- Règle : toutes les lignes sont lisibles (le contenu du jeu n'est pas secret).
-create policy "lecture des scénarios" on public.scenario_analyste
+create policy "lecture des scénarios" on public.scenario_utilisateur
   for select to anon, authenticated
   using (true);
 
-create policy "lecture des scénarios" on public.scenario_agent
+create policy "lecture des scénarios" on public.scenario_dsi
   for select to anon, authenticated
   using (true);
 
 
 -- 2. Résultats des parties
--- Une ligne par partie, envoyée par le téléphone de A en fin de journée.
+-- Une ligne par partie, envoyée par le téléphone de l'Utilisateur en fin de journée.
 -- Sert à l'analyse pédagogique.
 
 create table public.resultats_parties (
@@ -92,7 +92,7 @@ create table public.resultats_parties (
 
   -- Le scénario joué doit exister : pas de résultat orphelin ou inventé.
   foreign key (scenario_id, scenario_version)
-    references public.scenario_analyste (id, version)
+    references public.scenario_utilisateur (id, version)
 );
 
 -- Uniquement l'ajout. Aucune lecture, modification ou suppression
