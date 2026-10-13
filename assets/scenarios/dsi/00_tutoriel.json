@@ -1,0 +1,98 @@
+{
+  "id": "tutoriel",
+  "version": 1,
+  "title": "Journée 0 — Tutoriel",
+  "time_limit_seconds": null,
+  "referential": {
+    "official_domains": [
+      {
+        "domain": "nordaxis.example",
+        "description": "Messagerie de l'entreprise."
+      },
+      {
+        "domain": "intranet.nordaxis.example",
+        "description": "Intranet (pages internes)."
+      },
+      {
+        "domain": "achats.nordaxis.example",
+        "description": "Plateforme achats (factures fournisseurs)."
+      }
+    ],
+    "contacts": [
+      {
+        "name": "Sophie Laurent",
+        "role": "Directrice générale",
+        "email": "s.laurent@nordaxis.example",
+        "phone": "poste 1001"
+      },
+      {
+        "name": "Marc Petit",
+        "role": "Directeur financier",
+        "email": "m.petit@nordaxis.example",
+        "phone": "poste 1100"
+      },
+      {
+        "name": "Claire Martin",
+        "role": "Ressources humaines",
+        "email": "c.martin@nordaxis.example",
+        "phone": "poste 1204"
+      },
+      {
+        "name": "Hugo Bernard",
+        "role": "DSI — responsable messagerie",
+        "email": "h.bernard@nordaxis.example",
+        "phone": "poste 1300"
+      },
+      {
+        "name": "Service comptable",
+        "role": "Comptabilité",
+        "email": "compta@nordaxis.example",
+        "phone": "poste 1150"
+      }
+    ],
+    "procedures": [
+      {
+        "id": "P1",
+        "title": "Mots de passe",
+        "text": "La DSI ne demande jamais de mot de passe, ni par email ni par téléphone."
+      },
+      {
+        "id": "P2",
+        "title": "Factures fournisseurs",
+        "text": "Les factures fournisseurs arrivent uniquement par la plateforme achats (achats.nordaxis.example), jamais en pièce jointe d'un email."
+      },
+      {
+        "id": "P3",
+        "title": "Virements exceptionnels",
+        "text": "Tout virement exceptionnel doit être confirmé par téléphone auprès du directeur financier (poste 1100), même si la demande vient de la direction."
+      },
+      {
+        "id": "P4",
+        "title": "Maintenances informatiques",
+        "text": "Les maintenances informatiques sont annoncées à l'avance par la DSI, avec le détail sur l'intranet. Elles ne demandent jamais d'action de votre part."
+      }
+    ],
+    "warning_signals": [
+      {
+        "id": "S1",
+        "title": "Domaine imité",
+        "text": "Domaine qui imite un domaine officiel : lettre remplacée (0 au lieu de o), mot ajouté, tiret."
+      },
+      {
+        "id": "S2",
+        "title": "Pièce jointe exécutable",
+        "text": "Pièce jointe exécutable ou à double extension (.pdf.exe, .doc.js…)."
+      },
+      {
+        "id": "S3",
+        "title": "Urgence ou secret",
+        "text": "Urgence, menace ou demande de secret qui pousse à agir sans vérifier."
+      },
+      {
+        "id": "S4",
+        "title": "Messagerie personnelle",
+        "text": "Collègue ou dirigeant qui écrit depuis une messagerie personnelle ou gratuite."
+      }
+    ]
+  }
+}
