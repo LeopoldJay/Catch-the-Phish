@@ -27,10 +27,12 @@ class SummaryScreen extends StatelessWidget {
         ),
     ];
 
-    // Retour à la boîte sans rejouer : la journée continue.
+    // La journée est finie : le retour d'Android mène à l'accueil, pas à la
+    // boîte de réception.
     return PopScope(
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) game.resume();
+        if (!didPop) _goHome(context);
       },
       child: Theme(
         data: mailTheme,
@@ -143,9 +145,7 @@ class SummaryScreen extends StatelessWidget {
                       MailTextButton(
                         "Retour à l'accueil",
                         fontSize: 16,
-                        onPressed: () =>
-                            Navigator.of(context)
-                                .popUntil((route) => route.isFirst),
+                        onPressed: () => _goHome(context),
                       ),
                     ],
                   ),
@@ -156,6 +156,10 @@ class SummaryScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _goHome(BuildContext context) {
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   /// « 1/2 corrects » pour une catégorie d'emails.

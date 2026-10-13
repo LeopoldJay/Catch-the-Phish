@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:catch_the_phish/app.dart';
 import 'package:catch_the_phish/data/user_tutorial.dart';
 import 'package:catch_the_phish/mail_theme.dart';
 import 'package:catch_the_phish/models/game.dart';
@@ -277,6 +278,21 @@ void main() {
     expect(find.text('Boîte de réception'), findsOneWidget);
     expect(find.text('0/5'), findsOneWidget);
     expect(_unreadDot('Claire Martin'), findsOneWidget);
+  });
+
+  testWidgets("le retour depuis le récapitulatif mène à l'accueil", (
+    tester,
+  ) async {
+    await tester.pumpWidget(const CatchThePhishApp());
+    await _tap(tester, 'Utilisateur');
+    await _tap(tester, 'Jouer sans envoyer mes résultats');
+    await _tap(tester, 'Terminer la journée');
+    // Le retour système d'Android (bouton ou geste).
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InboxScreen), findsNothing);
+    expect(find.text('DSI'), findsOneWidget);
   });
 
   testWidgets('terminer la journée compte les emails non traités', (
