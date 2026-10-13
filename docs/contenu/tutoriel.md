@@ -142,14 +142,14 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 
 ### Procédures officielles
 
-- **P1** — La DSI ne demande **jamais** de mot de passe, ni par email ni par téléphone.
-- **P2** — Les factures fournisseurs arrivent **uniquement** par la plateforme achats (`achats.nordaxis.example`), jamais en pièce jointe d'un email.
-- **P3** — Tout virement exceptionnel doit être **confirmé par téléphone** auprès du directeur financier (poste 1100), même si la demande vient de la direction.
-- **P4** — Les maintenances informatiques sont annoncées **à l'avance** par la DSI, avec le détail sur l'intranet. Elles ne demandent jamais d'action de votre part.
+- **P1 · Mots de passe** — La DSI ne demande **jamais** de mot de passe, ni par email ni par téléphone.
+- **P2 · Factures fournisseurs** — Les factures fournisseurs arrivent **uniquement** par la plateforme achats (`achats.nordaxis.example`), jamais en pièce jointe d'un email.
+- **P3 · Virements exceptionnels** — Tout virement exceptionnel doit être **confirmé par téléphone** auprès du directeur financier (poste 1100), même si la demande vient de la direction.
+- **P4 · Maintenances informatiques** — Les maintenances informatiques sont annoncées **à l'avance** par la DSI, avec le détail sur l'intranet. Elles ne demandent jamais d'action de votre part.
 
 ### Signaux d'alerte
 
-- **S1** — Domaine qui **imite** un domaine officiel : lettre remplacée (`0` au lieu de `o`), mot ajouté, tiret.
-- **S2** — Pièce jointe **exécutable** ou à double extension (`.pdf.exe`, `.doc.js`…).
-- **S3** — **Urgence**, menace ou demande de **secret** qui pousse à agir sans vérifier.
-- **S4** — Collègue ou dirigeant qui écrit depuis une **messagerie personnelle ou gratuite**.
+- **S1 · Domaine imité** — Domaine qui **imite** un domaine officiel : lettre remplacée (`0` au lieu de `o`), mot ajouté, tiret.
+- **S2 · Pièce jointe exécutable** — Pièce jointe **exécutable** ou à double extension (`.pdf.exe`, `.doc.js`…).
+- **S3 · Urgence ou secret** — **Urgence**, menace ou demande de **secret** qui pousse à agir sans vérifier.
+- **S4 · Messagerie personnelle** — Collègue ou dirigeant qui écrit depuis une **messagerie personnelle ou gratuite**.
