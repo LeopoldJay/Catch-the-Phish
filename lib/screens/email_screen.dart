@@ -33,7 +33,11 @@ class _EmailScreenState extends State<EmailScreen> {
   void _continue() {
     final game = widget.game;
     final next = game.nextAfter(widget.email);
-    if (next != null) game.markRead(next);
+    if (next == null) {
+      game.finish();
+    } else {
+      game.open(next);
+    }
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => next == null
@@ -49,89 +53,97 @@ class _EmailScreenState extends State<EmailScreen> {
     final email = widget.email;
     final decision = game.decisionFor(email);
 
-    return Theme(
-      data: mailTheme,
-      child: Scaffold(
-        body: Stack(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _TopBar(
-                    quota:
-                        '${game.treatedCount}/${game.scenario.emails.length}',
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 14,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 6,
-                            children: [
-                              Text(
-                                email.subject,
-                                style: const TextStyle(
-                                  fontSize: 22,
-                                  height: 1.25,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              Text(
-                                "Aujourd'hui, ${email.time}",
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: MailColors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                          _SenderRow(
-                            email: email,
-                            index: game.scenario.emails.indexOf(email),
-                            detailsShown: _showDetails,
-                            onToggleDetails: () =>
-                                setState(() => _showDetails = !_showDetails),
-                          ),
-                          if (_showDetails) _SenderDetails(email),
-                          for (final paragraph in email.body)
-                            email.links.contains(paragraph)
-                                ? _DisabledLink(paragraph)
-                                : Text(
-                                    paragraph,
-                                    style: const TextStyle(
-                                      fontSize: 16.5,
-                                      height: 1.5,
-                                    ),
+    // Retour pendant le feedback (bouton ou geste) : le temps reprend.
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) game.resume();
+      },
+      child: Theme(
+        data: mailTheme,
+        child: Scaffold(
+          body: Stack(
+            children: [
+              SafeArea(
+                bottom: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _TopBar(
+                      game: game,
+                      quota:
+                          '${game.treatedCount}/${game.scenario.emails.length}',
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 14,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 6,
+                              children: [
+                                Text(
+                                  email.subject,
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    height: 1.25,
+                                    fontWeight: FontWeight.w500,
                                   ),
-                          for (final attachment in email.attachments)
-                            _Attachment(attachment),
-                        ],
+                                ),
+                                Text(
+                                  "Aujourd'hui, ${email.time}",
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: MailColors.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            _SenderRow(
+                              email: email,
+                              index: game.scenario.emails.indexOf(email),
+                              detailsShown: _showDetails,
+                              onToggleDetails: () =>
+                                  setState(() => _showDetails = !_showDetails),
+                            ),
+                            if (_showDetails) _SenderDetails(email),
+                            for (final paragraph in email.body)
+                              email.links.contains(paragraph)
+                                  ? _DisabledLink(paragraph)
+                                  : Text(
+                                      paragraph,
+                                      style: const TextStyle(
+                                        fontSize: 16.5,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                            for (final attachment in email.attachments)
+                              _Attachment(attachment),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (decision == null)
-                    _DecisionBar(onDecide: _decide)
-                  else
-                    _DecisionDone(decision),
-                ],
-              ),
-            ),
-            if (_showFeedback && decision != null)
-              Positioned.fill(
-                child: FeedbackSheet(
-                  email: email,
-                  decision: decision,
-                  isLast: game.nextAfter(email) == null,
-                  onContinue: _continue,
+                    if (decision == null)
+                      _DecisionBar(onDecide: _decide)
+                    else
+                      _DecisionDone(decision),
+                  ],
                 ),
               ),
-          ],
+              if (_showFeedback && decision != null)
+                Positioned.fill(
+                  child: FeedbackSheet(
+                    email: email,
+                    decision: decision,
+                    isLast: game.nextAfter(email) == null,
+                    timed: game.scenario.timeLimit != null,
+                    onContinue: _continue,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -139,8 +151,9 @@ class _EmailScreenState extends State<EmailScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.quota});
+  const _TopBar({required this.game, required this.quota});
 
+  final Game game;
   final String quota;
 
   @override
@@ -169,7 +182,7 @@ class _TopBar extends StatelessWidget {
                   color: MailColors.textMuted,
                 ),
               ),
-              const TimerPill(),
+              TimerPill(game: game),
             ],
           ),
         ],

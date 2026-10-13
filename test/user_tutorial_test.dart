@@ -3,11 +3,30 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:catch_the_phish/data/user_tutorial.dart';
 import 'package:catch_the_phish/mail_theme.dart';
+import 'package:catch_the_phish/models/game.dart';
 import 'package:catch_the_phish/models/user_scenario.dart';
 import 'package:catch_the_phish/screens/inbox_screen.dart';
 import 'package:catch_the_phish/screens/user_screen.dart';
+import 'package:catch_the_phish/widgets/mail_widgets.dart';
 
 final _emails = userTutorial.emails;
+
+/// Le tutoriel, mais en 5 minutes chrono.
+final _timedDay = UserScenario(
+  id: 'test',
+  version: 1,
+  day: 1,
+  title: 'Journée test',
+  emails: _emails,
+  timeLimit: const Duration(minutes: 5),
+);
+
+/// Une horloge que le test avance à la main.
+class _Clock {
+  var now = DateTime(2026, 11, 30, 9);
+
+  void advance(Duration duration) => now = now.add(duration);
+}
 
 /// Le point bleu « non lu » sur la ligne de [sender] dans la boîte.
 Finder _unreadDot(String sender) => find.descendant(
@@ -41,6 +60,82 @@ void main() {
     expect(legit.pointsFor(Decision.accept), 1);
     expect(legit.pointsFor(Decision.report), -1);
     expect(userTutorial.maxScore, 8);
+  });
+
+  test('le temps de jeu ne compte ni le feedback ni le récapitulatif', () {
+    final clock = _Clock();
+    final game = Game(userTutorial, clock: () => clock.now);
+
+    clock.advance(const Duration(seconds: 10));
+    game.open(_emails[0]);
+    clock.advance(const Duration(seconds: 20));
+    game.decide(_emails[0], Decision.accept);
+    clock.advance(const Duration(minutes: 1)); // lecture du feedback
+    expect(game.elapsed, const Duration(seconds: 30));
+
+    game.open(_emails[1]);
+    clock.advance(const Duration(seconds: 5));
+    game.finish();
+    clock.advance(const Duration(minutes: 10)); // sur le récapitulatif
+    expect(game.elapsed, const Duration(seconds: 35));
+  });
+
+  test('une décision est unique et son temps est noté', () {
+    final clock = _Clock();
+    final game = Game(userTutorial, clock: () => clock.now);
+    final email = _emails.first;
+
+    game.open(email);
+    clock.advance(const Duration(seconds: 12));
+    game.decide(email, Decision.accept);
+    game.decide(email, Decision.report); // double appui
+
+    expect(game.decisionFor(email), Decision.accept);
+    expect(game.decisionsForResults, [
+      {
+        'email_id': email.id,
+        'decision_taken': 'accept',
+        'expected_decision': 'accept',
+        'decision_time_ms': 12000,
+      },
+    ]);
+  });
+
+  test("le temps restant s'arrête à zéro", () {
+    final clock = _Clock();
+    final game = Game(_timedDay, clock: () => clock.now);
+
+    clock.advance(const Duration(minutes: 4, seconds: 30));
+    expect(game.remaining, const Duration(seconds: 30));
+
+    clock.advance(const Duration(minutes: 10));
+    expect(game.remaining, Duration.zero);
+    expect(Game(userTutorial).remaining, isNull);
+  });
+
+  testWidgets('la pastille affiche le temps restant', (tester) async {
+    final clock = _Clock();
+    final game = Game(_timedDay, clock: () => clock.now);
+    await tester.pumpWidget(MaterialApp(home: TimerPill(game: game)));
+    expect(find.text('5:00'), findsOneWidget);
+
+    clock.advance(const Duration(minutes: 4, seconds: 30));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('0:30'), findsOneWidget);
+
+    // Arrête le chrono de la pastille.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('le feedback dit si le timer est en pause', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: InboxScreen(scenario: _timedDay)),
+    );
+    await _tap(tester, 'Claire Martin');
+    await _tap(tester, 'Accepter');
+
+    expect(find.text('Timer en pause'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   test('le tutoriel reprend le contenu validé', () {
@@ -133,6 +228,7 @@ void main() {
 
     await _tap(tester, 'Accepter');
 
+    expect(find.text('Tutoriel : prenez votre temps'), findsOneWidget);
     expect(find.text('Bien vu !'), findsOneWidget);
     expect(find.text('+1'), findsOneWidget);
     expect(find.text(_emails.first.explanation), findsOneWidget);

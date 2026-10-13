@@ -16,7 +16,6 @@ class SummaryScreen extends StatelessWidget {
     final scenario = game.scenario;
     final emails = scenario.emails;
     final untreated = emails.length - game.treatedCount;
-    final seconds = game.elapsed.inSeconds;
     final results = [
       for (final category in {for (final email in emails) email.category})
         _categoryRow(category),
@@ -28,124 +27,131 @@ class SummaryScreen extends StatelessWidget {
         ),
     ];
 
-    return Theme(
-      data: mailTheme,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+    // Retour à la boîte sans rejouer : la journée continue.
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) game.resume();
+      },
+      child: Theme(
+        data: mailTheme,
+        child: Scaffold(
+          body: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 16,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: [
+                            const Text(
+                              'Journée terminée',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: MailColors.textMuted,
+                              ),
+                            ),
+                            Text(
+                              'Fin · ${scenario.title}',
+                              style: const TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        _ScoreCard(
+                          score: game.score,
+                          maxScore: scenario.maxScore,
+                        ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 8,
+                          children: [
+                            Expanded(
+                              child: StatCard(
+                                label: 'Quota',
+                                value:
+                                    '${game.treatedCount}/${emails.length} '
+                                    'traités',
+                              ),
+                            ),
+                            Expanded(
+                              child: StatCard(
+                                label: 'Temps de jeu',
+                                value: formatDuration(game.elapsed),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 6,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(left: 4),
+                              child: SectionLabel("Par type d'email"),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: MailColors.fill,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Column(
+                                children: [
+                                  for (final (index, row)
+                                      in results.indexed) ...[
+                                    if (index > 0)
+                                      const Divider(
+                                        height: 1,
+                                        color: MailColors.border,
+                                      ),
+                                    row,
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
+                    spacing: 6,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 4,
-                        children: [
-                          const Text(
-                            'Journée terminée',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: MailColors.textMuted,
-                            ),
-                          ),
-                          Text(
-                            'Fin · ${scenario.title}',
-                            style: const TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                      MailPrimaryButton(
+                        'Rejouer la journée',
+                        onPressed: () {
+                          game.restart();
+                          // La boîte de réception est juste en dessous.
+                          Navigator.of(context).pop();
+                        },
                       ),
-                      _ScoreCard(
-                        score: game.score,
-                        maxScore: scenario.maxScore,
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 8,
-                        children: [
-                          Expanded(
-                            child: StatCard(
-                              label: 'Quota',
-                              value:
-                                  '${game.treatedCount}/${emails.length} '
-                                  'traités',
-                            ),
-                          ),
-                          Expanded(
-                            child: StatCard(
-                              label: 'Temps de jeu',
-                              value:
-                                  '${seconds ~/ 60}:'
-                                  '${(seconds % 60).toString().padLeft(2, '0')}',
-                            ),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 6,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(left: 4),
-                            child: SectionLabel("Par type d'email"),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(
-                              color: MailColors.fill,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Column(
-                              children: [
-                                for (final (index, row) in results.indexed) ...[
-                                  if (index > 0)
-                                    const Divider(
-                                      height: 1,
-                                      color: MailColors.border,
-                                    ),
-                                  row,
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
+                      MailTextButton(
+                        "Retour à l'accueil",
+                        fontSize: 16,
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .popUntil((route) => route.isFirst),
                       ),
                     ],
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 6,
-                  children: [
-                    MailPrimaryButton(
-                      'Rejouer la journée',
-                      onPressed: () {
-                        game.restart();
-                        // La boîte de réception est juste en dessous.
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                    MailTextButton(
-                      "Retour à l'accueil",
-                      fontSize: 16,
-                      onPressed: () =>
-                          Navigator.of(context)
-                              .popUntil((route) => route.isFirst),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

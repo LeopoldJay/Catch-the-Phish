@@ -5,25 +5,32 @@ import 'user_scenario.dart';
 /// Une partie en cours. Tout son état vit sur le téléphone de l'Utilisateur :
 /// celui de la DSI n'en sait rien.
 class Game extends ChangeNotifier {
-  Game(this.scenario, {this.pseudo});
+  Game(this.scenario, {this.pseudo, DateTime Function()? clock})
+    : _now = clock ?? DateTime.now {
+    _startedAt = _now();
+  }
 
   final UserScenario scenario;
 
   /// `null` : l'Utilisateur joue sans envoyer ses résultats.
   final String? pseudo;
 
+  /// L'heure actuelle, remplaçable dans les tests.
+  final DateTime Function() _now;
+
   final _decisions = <String, Decision>{};
+  final _decisionTimes = <String, Duration>{};
   final _read = <String>{};
-  var _startedAt = DateTime.now();
+  late DateTime _startedAt;
+
+  /// Ouverture de l'email affiché, pour mesurer le temps de décision.
+  DateTime? _openedAt;
+
+  /// Début de la pause en cours (feedback ou récapitulatif), sinon `null`.
+  DateTime? _pausedAt;
+  var _pauses = Duration.zero;
 
   Decision? decisionFor(Email email) => _decisions[email.id];
-
-  /// Un email ouvert au moins une fois perd son point bleu « non lu ».
-  bool isRead(Email email) => _read.contains(email.id);
-
-  void markRead(Email email) {
-    if (_read.add(email.id)) notifyListeners();
-  }
 
   bool isCorrect(Email email) => decisionFor(email) == email.expectedDecision;
 
@@ -38,12 +45,63 @@ class Game extends ChangeNotifier {
     return total;
   }
 
-  Duration get elapsed => DateTime.now().difference(_startedAt);
+  /// Un email ouvert au moins une fois perd son point bleu « non lu ».
+  bool isRead(Email email) => _read.contains(email.id);
 
-  void decide(Email email, Decision decision) {
-    _decisions[email.id] = decision;
+  /// Temps de jeu, pauses déduites : il ne bouge pas pendant le feedback ni
+  /// sur le récapitulatif.
+  Duration get elapsed =>
+      (_pausedAt ?? _now()).difference(_startedAt) - _pauses;
+
+  /// Temps restant, ou `null` pour une journée sans timer.
+  Duration? get remaining {
+    final limit = scenario.timeLimit;
+    if (limit == null) return null;
+    final left = limit - elapsed;
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// L'Utilisateur ouvre un email : le temps de décision part de là.
+  void open(Email email) {
+    resume();
+    _openedAt = _now();
+    _read.add(email.id);
     notifyListeners();
   }
+
+  /// Une seule décision par email : un double appui ne la change pas.
+  void decide(Email email, Decision decision) {
+    if (_decisions.containsKey(email.id)) return;
+    final now = _now();
+    _decisions[email.id] = decision;
+    _decisionTimes[email.id] = now.difference(_openedAt ?? now);
+    // Le feedback s'affiche : le timer est en pause.
+    _pausedAt = now;
+    notifyListeners();
+  }
+
+  /// Fin de la journée : le temps s'arrête sur le récapitulatif.
+  void finish() => _pausedAt ??= _now();
+
+  /// Reprend le temps après le feedback ou le récapitulatif.
+  void resume() {
+    final pausedAt = _pausedAt;
+    if (pausedAt == null) return;
+    _pauses += _now().difference(pausedAt);
+    _pausedAt = null;
+  }
+
+  /// Le détail des décisions, au format de `resultats_parties.decisions`.
+  List<Map<String, Object>> get decisionsForResults => [
+    for (final email in scenario.emails)
+      if (decisionFor(email) case final decision?)
+        {
+          'email_id': email.id,
+          'decision_taken': decision.name,
+          'expected_decision': email.expectedDecision.name,
+          'decision_time_ms': _decisionTimes[email.id]!.inMilliseconds,
+        },
+  ];
 
   /// Le prochain email à traiter après [email], en reprenant au début de la
   /// liste. `null` quand tout est traité.
@@ -56,8 +114,12 @@ class Game extends ChangeNotifier {
 
   void restart() {
     _decisions.clear();
+    _decisionTimes.clear();
     _read.clear();
-    _startedAt = DateTime.now();
+    _startedAt = _now();
+    _openedAt = null;
+    _pausedAt = null;
+    _pauses = Duration.zero;
     notifyListeners();
   }
 }

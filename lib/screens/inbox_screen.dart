@@ -9,19 +9,20 @@ import '../widgets/mail_widgets.dart';
 import 'email_screen.dart';
 import 'summary_screen.dart';
 
-/// La boîte de réception du tutoriel. Le score vit sur ce téléphone.
+/// La boîte de réception d'une journée. Le score vit sur ce téléphone.
 class InboxScreen extends StatefulWidget {
-  const InboxScreen({super.key, this.pseudo});
+  const InboxScreen({super.key, this.pseudo, this.scenario = userTutorial});
 
   /// `null` : partie jouée sans envoi des résultats.
   final String? pseudo;
+  final UserScenario scenario;
 
   @override
   State<InboxScreen> createState() => _InboxScreenState();
 }
 
 class _InboxScreenState extends State<InboxScreen> {
-  late final _game = Game(userTutorial, pseudo: widget.pseudo);
+  late final _game = Game(widget.scenario, pseudo: widget.pseudo);
 
   @override
   void dispose() {
@@ -57,7 +58,7 @@ class _InboxScreenState extends State<InboxScreen> {
                         'Quitter',
                         onPressed: () => Navigator.of(context).maybePop(),
                       ),
-                      const TimerPill(),
+                      TimerPill(game: _game),
                     ],
                   ),
                 ),
@@ -113,7 +114,7 @@ class _InboxScreenState extends State<InboxScreen> {
                           read: _game.isRead(email),
                           decision: _game.decisionFor(email),
                           onTap: () {
-                            _game.markRead(email);
+                            _game.open(email);
                             _open(EmailScreen(game: _game, email: email));
                           },
                         ),
@@ -140,7 +141,10 @@ class _InboxScreenState extends State<InboxScreen> {
                       MailTextButton(
                         'Terminer la journée',
                         fontSize: 16,
-                        onPressed: () => _open(SummaryScreen(game: _game)),
+                        onPressed: () {
+                          _game.finish();
+                          _open(SummaryScreen(game: _game));
+                        },
                       ),
                     ],
                   ),

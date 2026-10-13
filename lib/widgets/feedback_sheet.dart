@@ -12,12 +12,16 @@ class FeedbackSheet extends StatelessWidget {
     required this.email,
     required this.decision,
     required this.isLast,
+    required this.timed,
     required this.onContinue,
   });
 
   final Email email;
   final Decision decision;
   final bool isLast;
+
+  /// Journée avec timer : il est en pause pendant le feedback.
+  final bool timed;
   final VoidCallback onContinue;
 
   @override
@@ -66,9 +70,9 @@ class FeedbackSheet extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
-                      child: _PausePill(),
+                      child: _PausePill(timed: timed),
                     ),
                     Row(
                       spacing: 12,
@@ -174,7 +178,9 @@ class FeedbackSheet extends StatelessWidget {
 }
 
 class _PausePill extends StatelessWidget {
-  const _PausePill();
+  const _PausePill({required this.timed});
+
+  final bool timed;
 
   @override
   Widget build(BuildContext context) {
@@ -184,15 +190,15 @@ class _PausePill extends StatelessWidget {
         color: MailColors.chip,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          Icon(Icons.pause_rounded, size: 14, color: MailColors.textSoft),
+          const Icon(Icons.pause_rounded, size: 14, color: MailColors.textSoft),
           Flexible(
             child: Text(
-              'Tutoriel : prenez votre temps',
-              style: TextStyle(
+              timed ? 'Timer en pause' : 'Tutoriel : prenez votre temps',
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: MailColors.textSoft,

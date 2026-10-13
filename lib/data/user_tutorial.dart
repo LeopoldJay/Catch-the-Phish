@@ -1,7 +1,6 @@
 import '../models/user_scenario.dart';
 
-// Contenu validé du tutoriel : docs/contenu/tutoriel.md, partie emails.
-// Seuls ajouts : l'heure de chaque email et le titre court des règles.
+// Contenu du tutoriel : docs/contenu/tutoriel.md, partie emails.
 
 const _p1 = RuleRef('P1', 'Mots de passe');
 const _p2 = RuleRef('P2', 'Factures fournisseurs');

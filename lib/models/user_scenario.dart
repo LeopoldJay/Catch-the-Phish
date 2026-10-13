@@ -81,6 +81,7 @@ class UserScenario {
     required this.day,
     required this.title,
     required this.emails,
+    this.timeLimit,
   });
 
   final String id;
@@ -90,6 +91,9 @@ class UserScenario {
   final int day;
   final String title;
   final List<Email> emails;
+
+  /// Durée de la journée. `null` : sans timer, comme le tutoriel.
+  final Duration? timeLimit;
 
   /// Code à comparer à l'oral avec la DSI : « tutoriel · v1 ».
   String get versionCode => '$id · v$version';

@@ -1,10 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../mail_theme.dart';
+import '../models/game.dart';
 import '../theme.dart';
 
 /// Points avec leur signe : « +2 », « -1 », « 0 ».
 String formatPoints(int points) => points > 0 ? '+$points' : '$points';
+
+/// Minutes et secondes : « 4:05 ».
+String formatDuration(Duration duration) =>
+    '${duration.inMinutes}:'
+    '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
 
 /// Avatar rond d'un expéditeur : ses initiales sur un dégradé.
 class SenderAvatar extends StatelessWidget {
@@ -52,25 +60,55 @@ class SenderAvatar extends StatelessWidget {
   }
 }
 
-/// Pastille du timer. Le tutoriel se joue sans timer.
-class TimerPill extends StatelessWidget {
-  const TimerPill({super.key});
+/// Pastille du timer : le temps restant, en rouge pendant la dernière
+/// minute, ou « Sans timer » pour le tutoriel.
+class TimerPill extends StatefulWidget {
+  const TimerPill({super.key, required this.game});
+
+  final Game game;
+
+  @override
+  State<TimerPill> createState() => _TimerPillState();
+}
+
+class _TimerPillState extends State<TimerPill> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.game.remaining != null) {
+      _ticker = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => setState(() {}),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final remaining = widget.game.remaining;
+    final low = remaining != null && remaining < const Duration(minutes: 1);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: MailColors.chip,
+        color: low ? MailColors.reportTag : MailColors.chip,
         borderRadius: BorderRadius.circular(9),
       ),
-      child: const Text(
-        'Sans timer',
+      child: Text(
+        remaining == null ? 'Sans timer' : formatDuration(remaining),
         style: TextStyle(
           fontFamily: AppFonts.mono,
           fontSize: 15,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF333333),
+          color: low ? MailColors.reportTagText : const Color(0xFF333333),
         ),
       ),
     );
