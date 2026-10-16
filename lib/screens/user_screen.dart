@@ -12,11 +12,12 @@ const _collectedData = [
   ('Suppression sur demande', "Indiquez votre pseudo à l'équipe projet"),
 ];
 
-/// 2 à 20 lettres, chiffres, « _ » ou « - », sans espace.
+/// 2 à 20 lettres, chiffres, « - » ou « _ ». Ni espace (même au début ou à
+/// la fin), ni autre caractère spécial.
 bool isValidPseudo(String pseudo) => RegExp(
   r'^[\w\-àâçéèêëîïôûùüÿ]{2,20}$',
   caseSensitive: false,
-).hasMatch(pseudo.trim());
+).hasMatch(pseudo);
 
 /// L'Utilisateur avant de jouer : ce qui est collecté, son pseudo et son
 /// consentement. Il peut aussi jouer sans envoyer ses résultats.
@@ -48,7 +49,7 @@ class _UserScreenState extends State<UserScreen> {
 
   void _accept() {
     if (isValidPseudo(_pseudo.text)) {
-      _play(_pseudo.text.trim());
+      _play(_pseudo.text);
     } else {
       setState(() => _showError = true);
     }
@@ -144,7 +145,7 @@ class _UserScreenState extends State<UserScreen> {
                               hintText: 'ex. renard42',
                               helperText: "N'utilisez pas votre vrai nom.",
                               errorText: _showError && !valid
-                                  ? '2 à 20 caractères, sans espace.'
+                                  ? '2 à 20 caractères : lettres, chiffres, « - » ou « _ ».'
                                   : null,
                               counterText: '',
                               filled: true,

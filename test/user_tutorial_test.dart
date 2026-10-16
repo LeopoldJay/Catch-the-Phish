@@ -22,6 +22,14 @@ final _timedDay = UserScenario(
   timeLimit: const Duration(minutes: 5),
 );
 
+/// Compte les écrans ouverts.
+class _PushCounter extends NavigatorObserver {
+  var count = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => count++;
+}
+
 /// Une horloge que le test avance à la main.
 class _Clock {
   var now = DateTime(2026, 11, 30, 9);
@@ -157,11 +165,19 @@ void main() {
     }
   });
 
-  test('un pseudo fait 2 à 20 caractères, sans espace', () {
-    for (final pseudo in ['renard42', 'Élodie', 'jean-luc_2', ' renard42 ']) {
+  test('un pseudo fait 2 à 20 lettres, chiffres, « - » ou « _ »', () {
+    for (final pseudo in ['renard42', 'Élodie', 'jean-luc_2']) {
       expect(isValidPseudo(pseudo), isTrue, reason: pseudo);
     }
-    for (final pseudo in ['', 'a', 'Jean Dupont', 'x' * 21, 'renard!']) {
+    for (final pseudo in [
+      '',
+      'a',
+      'Jean Dupont',
+      ' renard42',
+      'renard42 ',
+      'x' * 21,
+      'renard!',
+    ]) {
       expect(isValidPseudo(pseudo), isFalse, reason: pseudo);
     }
   });
@@ -171,7 +187,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Jean Dupont');
     await _tap(tester, "J'accepte et je continue");
 
-    expect(find.text('2 à 20 caractères, sans espace.'), findsOneWidget);
+    expect(
+      find.text('2 à 20 caractères : lettres, chiffres, « - » ou « _ ».'),
+      findsOneWidget,
+    );
     expect(find.byType(InboxScreen), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'renard42');
@@ -193,6 +212,28 @@ void main() {
 
     final field = tester.widget<EditableText>(find.byType(EditableText));
     expect(field.focusNode.hasFocus, isFalse);
+  });
+
+  testWidgets("un double appui rapide n'ouvre qu'un écran", (tester) async {
+    final pushes = _PushCounter();
+    await tester.pumpWidget(
+      MaterialApp(home: const UserScreen(), navigatorObservers: [pushes]),
+    );
+    await tester.enterText(find.byType(TextField), 'renard42');
+
+    // Le Navigator ignore les appuis pendant l'ouverture d'un écran.
+    await tester.tap(find.text("J'accepte et je continue"));
+    await tester.tap(
+      find.text("J'accepte et je continue"),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Claire Martin'));
+    await tester.tap(find.text('Claire Martin'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    // L'accueil, la boîte de réception et l'email.
+    expect(pushes.count, 3);
   });
 
   testWidgets('on peut jouer sans envoyer ses résultats', (tester) async {
