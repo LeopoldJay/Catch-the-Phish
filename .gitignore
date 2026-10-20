@@ -1,40 +1,24 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
+# Système et éditeurs
 .DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
-
-# IntelliJ related
+*.log
+*.swp
+.idea/
 *.iml
 *.ipr
 *.iws
-.idea/
 
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# Flutter / Dart
 .dart_tool/
 .flutter-plugins-dependencies
-.pub-cache/
-.pub/
 /build/
 /coverage/
 
-# Symbolication related
-app.*.symbols
+# iOS (Swift Package Manager, utilisé par Flutter)
+.build/
+.swiftpm/
+**/ios/Flutter/.last_build_id
 
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
+# Android Studio : builds de l'app
 /android/app/debug
 /android/app/profile
 /android/app/release
@@ -42,6 +26,7 @@ app.*.map.json
 # Secrets : aucune clé dans le repo
 .env
 .env.*
+env.json
 
 # Claude Code : worktrees des sessions (copies de travail isolées)
 .claude/worktrees/
