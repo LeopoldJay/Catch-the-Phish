@@ -46,32 +46,6 @@ class DsiAppScreen extends StatelessWidget {
                     icon: const Icon(Icons.arrow_back_ios_new),
                   ),
                 ),
-                trailing: session.limit == null
-                    ? null
-                    : Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            DsiTimerText(
-                              session: session,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const Text(
-                              'INDICATIF',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: DsiColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
               ),
               Expanded(
                 child: ListView(

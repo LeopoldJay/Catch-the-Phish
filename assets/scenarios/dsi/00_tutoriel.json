@@ -2,48 +2,55 @@
   "id": "tutoriel",
   "version": 1,
   "title": "Journée 0 — Tutoriel",
-  "time_limit_seconds": null,
   "referential": {
     "official_domains": [
       {
+        "id": "D1",
         "domain": "nordaxis.example",
         "description": "Messagerie de l'entreprise."
       },
       {
+        "id": "D2",
         "domain": "intranet.nordaxis.example",
         "description": "Intranet (pages internes)."
       },
       {
+        "id": "D3",
         "domain": "achats.nordaxis.example",
         "description": "Plateforme achats (factures fournisseurs)."
       }
     ],
     "contacts": [
       {
+        "id": "A1",
         "name": "Sophie Laurent",
         "role": "Directrice générale",
         "email": "s.laurent@nordaxis.example",
         "phone": "poste 1001"
       },
       {
+        "id": "A2",
         "name": "Marc Petit",
         "role": "Directeur financier",
         "email": "m.petit@nordaxis.example",
         "phone": "poste 1100"
       },
       {
+        "id": "A3",
         "name": "Claire Martin",
         "role": "Ressources humaines",
         "email": "c.martin@nordaxis.example",
         "phone": "poste 1204"
       },
       {
+        "id": "A4",
         "name": "Hugo Bernard",
         "role": "DSI — responsable messagerie",
         "email": "h.bernard@nordaxis.example",
         "phone": "poste 1300"
       },
       {
+        "id": "A5",
         "name": "Service comptable",
         "role": "Comptabilité",
         "email": "compta@nordaxis.example",

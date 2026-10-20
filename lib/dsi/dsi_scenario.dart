@@ -41,12 +41,10 @@ class DsiScenario {
     required this.version,
     required this.title,
     required this.entries,
-    this.timeLimit,
   });
 
   factory DsiScenario.fromJson(Map<String, dynamic> json) {
     final referential = json['referential'] as Map<String, dynamic>;
-    final seconds = json['time_limit_seconds'] as int?;
 
     List<Map<String, dynamic>> list(String key) =>
         (referential[key] as List<dynamic>).cast<Map<String, dynamic>>();
@@ -60,26 +58,22 @@ class DsiScenario {
           isNew: item['is_new'] as bool? ?? false,
         );
 
-    final domains = list('official_domains');
-    final contacts = list('contacts');
-
     return DsiScenario(
       id: json['id'] as String,
       version: json['version'] as int,
       title: json['title'] as String,
-      timeLimit: seconds == null ? null : Duration(seconds: seconds),
       entries: [
-        for (final (index, item) in domains.indexed)
+        for (final item in list('official_domains'))
           ReferentialEntry(
-            id: 'D${index + 1}',
+            id: item['id'] as String,
             tab: ReferentialTab.domains,
             title: item['domain'] as String,
             text: item['description'] as String,
             isNew: item['is_new'] as bool? ?? false,
           ),
-        for (final (index, item) in contacts.indexed)
+        for (final item in list('contacts'))
           ReferentialEntry(
-            id: 'A${index + 1}',
+            id: item['id'] as String,
             tab: ReferentialTab.contacts,
             title: item['name'] as String,
             detail: [
@@ -101,9 +95,6 @@ class DsiScenario {
   final int version;
   final String title;
   final List<ReferentialEntry> entries;
-
-  /// Durée de la journée, ou `null` si elle se joue sans timer.
-  final Duration? timeLimit;
 
   /// Code à comparer à l'oral avec l'Utilisateur avant le top départ.
   String get versionCode => '$id · v$version';

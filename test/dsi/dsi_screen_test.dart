@@ -44,7 +44,6 @@ const dayOne = DsiScenario(
   id: 'journee-1',
   version: 2,
   title: 'Journée 1',
-  timeLimit: Duration(minutes: 5),
   entries: [
     ReferentialEntry(
       id: 'P1',
@@ -93,7 +92,8 @@ void main() {
 
     expect(find.text('Référentiel du jour'), findsOneWidget);
     expect(find.text('Journée 0 — Tutoriel'), findsOneWidget);
-    expect(find.text('5 min · 1 nouveauté'), findsOneWidget);
+    expect(find.text('1 nouveauté'), findsOneWidget);
+    expect(find.textContaining('min'), findsNothing);
 
     await tester.tap(find.text('Charger'));
     await tester.pumpAndSettle();
@@ -105,10 +105,14 @@ void main() {
     await tester.tap(find.text('Top départ'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Journée sans timer'), findsOneWidget);
-    expect(find.text('--:--'), findsOneWidget);
-    // Le code ne s'affiche qu'au chargement, plus sous le timer.
+    // Le poste rappelle la journée ouverte, sans timer ni code de version.
+    expect(find.text('Journée 0 — Tutoriel'), findsOneWidget);
+    expect(
+      find.text("Le timer est sur le téléphone de l'Utilisateur"),
+      findsOneWidget,
+    );
     expect(find.text('tutoriel · v1'), findsNothing);
+    expect(find.textContaining(':0'), findsNothing);
   });
 
   testWidgets("sans journée chargée, les applications restent fermées", (
@@ -149,11 +153,8 @@ void main() {
     expect(find.byType(DsiAppScreen), findsNothing);
   });
 
-  testWidgets('une journée chronométrée affiche timer et nouveautés', (
-    tester,
-  ) async {
+  testWidgets('les nouveautés du jour sont signalées', (tester) async {
     await openPost(tester);
-    expect(find.text('Timer allongé (×2)'), findsNothing);
     await tester.tap(find.text('Journée 1'));
     await tester.pump();
 
@@ -163,20 +164,30 @@ void main() {
     await tester.tap(find.text('Top départ'));
     await tester.pumpAndSettle();
 
-    expect(find.text('05:00'), findsOneWidget);
     expect(find.bySemanticsLabel('Nouveautés du jour, 1'), findsOneWidget);
-
-    // Le timer lit l'heure réelle : on laisse passer une vraie seconde.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 1100)),
-    );
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('04:59'), findsOneWidget);
 
     await tester.tap(find.text('Procédures'));
     await tester.pumpAndSettle();
     expect(find.text('NOUVEAU'), findsOneWidget);
-    expect(find.text('INDICATIF'), findsOneWidget);
+    expect(find.text('INDICATIF'), findsNothing);
+  });
+
+  testWidgets("les icônes s'ouvrent avec un lecteur d'écran", (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openPost(tester);
+    await tester.tap(find.text('Charger'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Top départ'));
+    await tester.pumpAndSettle();
+
+    // Le double-tap de TalkBack déclenche l'action de l'arbre d'accessibilité,
+    // pas un tap à l'écran.
+    tester.semantics.tap(find.semantics.byLabel('Annuaire'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DsiAppScreen), findsOneWidget);
+    expect(find.text('Claire Martin'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('le menu permet de quitter le rôle', (tester) async {

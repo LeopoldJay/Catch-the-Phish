@@ -8,8 +8,8 @@ import 'dsi_scenario_repository.dart';
 import 'dsi_session.dart';
 import 'dsi_widgets.dart';
 
-/// Le poste de la DSI : timer indicatif et lanceur d'applications vers le
-/// référentiel du jour.
+/// Le poste de la DSI : la journée ouverte et un lanceur d'applications vers
+/// le référentiel du jour.
 class DsiHomeScreen extends StatefulWidget {
   const DsiHomeScreen({super.key, required this.repository});
 
@@ -81,7 +81,8 @@ class _DsiHomeScreenState extends State<DsiHomeScreen> {
     if (scenario == null || !mounted) return;
 
     _session.load(scenario);
-    // Le top départ est le seul moyen de fermer : il lance le timer.
+    // « Top départ » est le seul moyen de fermer : les deux joueurs le
+    // prononcent ensemble, et l'Utilisateur lance alors son timer.
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -95,14 +96,13 @@ class _DsiHomeScreenState extends State<DsiHomeScreen> {
         ),
       ),
     );
-    _session.start(DateTime.now());
   }
 
   Future<void> _changeDay() async {
     if (_session.scenario != null) {
       final confirmed = await _confirm(
         title: 'Changer de journée ?',
-        message: 'La journée en cours sera fermée et son timer remis à zéro.',
+        message: 'La journée en cours sera fermée.',
         confirmLabel: 'Changer',
       );
       if (!confirmed || !mounted) return;
@@ -113,10 +113,7 @@ class _DsiHomeScreenState extends State<DsiHomeScreen> {
   Future<void> _quit() async {
     final confirmed = await _confirm(
       title: 'Quitter le rôle DSI ?',
-      message: _session.scenario == null
-          ? 'Vous reviendrez au choix du rôle.'
-          : 'Vous reviendrez au choix du rôle. La journée en cours et son '
-                'timer seront perdus.',
+      message: _session.scenario == null ? 'Vous reviendrez au choix du rôle.' : 'Vous reviendrez au choix du rôle. La journée en cours sera fermée.',
       confirmLabel: 'Quitter',
     );
     if (confirmed && mounted) Navigator.of(context).pop();
@@ -155,7 +152,6 @@ class _DsiHomeScreenState extends State<DsiHomeScreen> {
                     children: [
                       DsiBar(
                         title: 'Poste DSI',
-                        subtitle: _session.scenario?.title,
                         color: const Color(0x73000000),
                         trailing: Padding(
                           padding: const EdgeInsets.only(left: 8, right: 6),
@@ -215,7 +211,7 @@ class _DsiHomeScreenState extends State<DsiHomeScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  _TimerPanel(session: _session),
+                                  _DayPanel(session: _session),
                                   _AppGrid(session: _session, onOpen: _open),
                                   const SizedBox(height: 16),
                                 ],
@@ -236,48 +232,37 @@ class _DsiHomeScreenState extends State<DsiHomeScreen> {
   }
 }
 
-class _TimerPanel extends StatelessWidget {
-  const _TimerPanel({required this.session});
+/// Rappelle la journée ouverte, et que le timer n'est pas sur ce téléphone.
+class _DayPanel extends StatelessWidget {
+  const _DayPanel({required this.session});
 
   final DsiSession session;
-
-  String get _caption {
-    if (session.scenario == null) return 'Aucune journée chargée';
-    if (session.limit == null) return 'Journée sans timer';
-    if (!session.started) return 'En attente du top départ';
-    return "Timer indicatif · le vrai timer est chez l'utilisateur";
-  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(14, 16, 14, 18),
-      padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
         color: const Color(0x73000000),
         border: Border.all(color: const Color(0x1FFFFFFF)),
       ),
       child: Column(
         children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: DsiTimerText(
-              session: session,
-              style: const TextStyle(
-                fontSize: 58,
-                height: 1,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 1.2,
-                color: Color(0xFFE8F4F8),
-                shadows: [Shadow(color: Color(0x8033B5E5), blurRadius: 6)],
-              ),
+          Text(
+            session.scenario?.title ?? 'Aucune journée chargée',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFFE8F4F8),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            _caption,
+          const SizedBox(height: 6),
+          const Text(
+            "Le timer est sur le téléphone de l'Utilisateur",
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Color(0xFFB8CCCC)),
+            style: TextStyle(fontSize: 13, color: Color(0xFFB8CCCC)),
           ),
         ],
       ),
@@ -344,7 +329,10 @@ class _AppTile extends StatelessWidget {
     return Semantics(
       button: true,
       label: badge == null ? label : '$label, $badge',
+      // excludeSemantics masque l'action de l'InkWell : sans ce onTap, le
+      // double-tap de TalkBack ou VoiceOver n'ouvrirait rien.
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         child: Padding(

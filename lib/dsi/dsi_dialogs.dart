@@ -18,13 +18,11 @@ class DaySetupDialog extends StatefulWidget {
 class _DaySetupDialogState extends State<DaySetupDialog> {
   late DsiScenario? _selected = widget.selected ?? widget.scenarios.firstOrNull;
 
-  String _meta(DsiScenario scenario) {
-    final limit = scenario.timeLimit;
+  /// « 3 nouveautés », ou `null` s'il n'y en a aucune.
+  String? _news(DsiScenario scenario) {
     final news = scenario.newEntries.length;
-    return [
-      if (limit == null) 'Sans timer' else '${limit.inMinutes} min',
-      if (news > 0) '$news nouveauté${news > 1 ? 's' : ''}',
-    ].join(' · ');
+    if (news == 0) return null;
+    return '$news nouveauté${news > 1 ? 's' : ''}';
   }
 
   @override
@@ -59,7 +57,7 @@ class _DaySetupDialogState extends State<DaySetupDialog> {
         for (final scenario in widget.scenarios)
           _DayRow(
             title: scenario.title,
-            subtitle: _meta(scenario),
+            subtitle: _news(scenario),
             selected: scenario == _selected,
             onTap: () => setState(() => _selected = scenario),
           ),
@@ -71,13 +69,13 @@ class _DaySetupDialogState extends State<DaySetupDialog> {
 class _DayRow extends StatelessWidget {
   const _DayRow({
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
 
@@ -101,14 +99,16 @@ class _DayRow extends StatelessWidget {
                       title,
                       style: const TextStyle(fontSize: 17, color: Colors.white),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: DsiColors.textMuted,
+                    if (subtitle case final subtitle?) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: DsiColors.textMuted,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

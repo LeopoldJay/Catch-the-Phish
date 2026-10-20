@@ -38,7 +38,7 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 - **Pièces jointes / liens** : aucun
 - **Catégorie** : légitime
 - **Indices visibles** : expéditrice connue, domaine officiel, aucune demande sensible
-- **Règles de la DSI concernées** : annuaire (Claire Martin), domaine `nordaxis.example`
+- **Règles de la DSI concernées** : A3 (Claire Martin), D1 (`nordaxis.example`)
 - **Explication (feedback)** : Claire Martin figure dans l'annuaire avec exactement cette adresse, et le domaine est officiel. L'email ne demande ni mot de passe, ni paiement, ni clic. C'est un message légitime : le bon réflexe est de vérifier l'expéditeur, pas de se méfier de tout.
 - **Conséquence métier si signalé** : Le message des RH a été mis en quarantaine par la sécurité : plusieurs collègues n'ont pas confirmé leur créneau et leurs entretiens ont dû être reprogrammés.
 
@@ -79,7 +79,7 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 - **Liens** : `https://intranet.nordaxis.example/dsi/maintenance`
 - **Catégorie** : légitime
 - **Indices visibles** : mot « Important », lien dans l'email, thème informatique (comme l'email 2)
-- **Règles de la DSI concernées** : annuaire (Hugo Bernard), domaine `intranet.nordaxis.example`, P4
+- **Règles de la DSI concernées** : A4 (Hugo Bernard), D2 (`intranet.nordaxis.example`), P4
 - **Explication (feedback)** : Il ressemble au précédent (informatique, « Important », un lien), mais tout se vérifie : Hugo Bernard est dans l'annuaire, le lien pointe vers l'intranet officiel, l'annonce arrive à l'avance (P4) et rien n'est demandé, surtout pas un mot de passe. Un lien ou un ton pressant ne suffisent pas à faire un phishing.
 - **Conséquence métier si signalé** : La sécurité a reçu des dizaines de signalements inutiles pour une annonce officielle, et l'équipe a perdu sa matinée à les traiter.
 
@@ -126,19 +126,19 @@ Le tutoriel se joue **sans timer**. Il apprend la méthode de travail du binôme
 
 ### Domaines officiels
 
-- `nordaxis.example` — messagerie de l'entreprise
-- `intranet.nordaxis.example` — intranet (pages internes)
-- `achats.nordaxis.example` — plateforme achats (factures fournisseurs)
+- **D1** — `nordaxis.example` — messagerie de l'entreprise
+- **D2** — `intranet.nordaxis.example` — intranet (pages internes)
+- **D3** — `achats.nordaxis.example` — plateforme achats (factures fournisseurs)
 
 ### Annuaire
 
-| Nom | Fonction | Adresse | Téléphone |
-|---|---|---|---|
-| Sophie Laurent | Directrice générale | s.laurent@nordaxis.example | poste 1001 |
-| Marc Petit | Directeur financier | m.petit@nordaxis.example | poste 1100 |
-| Claire Martin | Ressources humaines | c.martin@nordaxis.example | poste 1204 |
-| Hugo Bernard | DSI — responsable messagerie | h.bernard@nordaxis.example | poste 1300 |
-| Service comptable | Comptabilité | compta@nordaxis.example | poste 1150 |
+| Id | Nom | Fonction | Adresse | Téléphone |
+|---|---|---|---|---|
+| A1 | Sophie Laurent | Directrice générale | s.laurent@nordaxis.example | poste 1001 |
+| A2 | Marc Petit | Directeur financier | m.petit@nordaxis.example | poste 1100 |
+| A3 | Claire Martin | Ressources humaines | c.martin@nordaxis.example | poste 1204 |
+| A4 | Hugo Bernard | DSI — responsable messagerie | h.bernard@nordaxis.example | poste 1300 |
+| A5 | Service comptable | Comptabilité | compta@nordaxis.example | poste 1150 |
 
 ### Procédures officielles
 

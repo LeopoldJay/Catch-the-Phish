@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import 'dsi_scenario.dart';
-import 'dsi_session.dart';
 
 /// Couleurs du terminal de la DSI (maquette « Hamecon Agent »).
 abstract final class DsiColors {
@@ -265,55 +262,6 @@ class DsiDialog extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Le timer indicatif, rafraîchi chaque seconde. Il vire au rouge dans la
-/// dernière minute.
-class DsiTimerText extends StatefulWidget {
-  const DsiTimerText({super.key, required this.session, required this.style});
-
-  final DsiSession session;
-  final TextStyle style;
-
-  @override
-  State<DsiTimerText> createState() => _DsiTimerTextState();
-}
-
-class _DsiTimerTextState extends State<DsiTimerText> {
-  late final Timer _ticker;
-
-  @override
-  void initState() {
-    super.initState();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (widget.session.started) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _ticker.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.session,
-      builder: (context, _) {
-        final remaining = widget.session.remaining(DateTime.now());
-        final ending =
-            remaining != null && remaining < const Duration(minutes: 1);
-        return Text(
-          formatTimer(remaining),
-          style: widget.style.copyWith(
-            fontFamily: AppFonts.mono,
-            color: ending ? DsiColors.danger : widget.style.color,
-          ),
-        );
-      },
     );
   }
 }
