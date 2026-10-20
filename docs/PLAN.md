@@ -64,15 +64,20 @@ flowchart LR
 
 ```
 UserScenario  (part de l'Utilisateur — table scenario_utilisateur)
- ├─ id, version, title, difficulty, required_quota, time_limit_seconds
+ ├─ id, version, day (0 = tutoriel), title, time_limit_seconds (null = sans timer)
+ ├─ difficulty, required_quota          (prévus, pas encore dans le JSON)
  └─ emails[]
-     ├─ id, sender {name, address}, subject, body, attachments[], links[]
+     ├─ id, time ("08:12"), sender {name, address}, subject
+     ├─ body[] (paragraphes ; un lien est aussi un paragraphe), links[], attachments[]
      ├─ category          (typosquatting, usurpation RH, pièce jointe piégée…)
-     ├─ visible_clues[]
+     ├─ visible_clues[]   (prévu, pas encore dans le JSON)
      ├─ expected_decision (accept | report)                ┐
      ├─ explanation                                         │ corrigé : jamais
-     ├─ business_consequence (si faux positif)              │ affiché avant
-     └─ referential_rule_ids[] (règles DSI concernées)      ┘ la décision
+     ├─ business_consequence (si faux positif, sinon null)  │ affiché avant
+     └─ referential_rules[] {id, title}                     ┘ la décision
+          ex. {"id": "A3", "title": "Claire Martin"} : l'identifiant que la DSI
+          voit (D…, A…, P…, S…), avec son titre recopié, car le téléphone de
+          l'Utilisateur ne charge pas le référentiel
 
 DsiScenario  (part de la DSI — table scenario_dsi)
  ├─ id, version, title
