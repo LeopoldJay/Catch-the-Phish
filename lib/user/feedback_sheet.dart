@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../mail_theme.dart';
-import '../models/user_scenario.dart';
 import '../theme.dart';
+import 'mail_theme.dart';
 import 'mail_widgets.dart';
+import 'user_scenario.dart';
 
 /// Le feedback pédagogique, en bas de l'écran, après chaque décision.
 class FeedbackSheet extends StatelessWidget {

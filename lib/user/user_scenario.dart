@@ -12,9 +12,9 @@ enum Decision {
   final String doneLabel;
 }
 
-/// Ce que le référentiel de la DSI permettait de vérifier, cité dans le
-/// feedback : une règle (« P1 », « Mots de passe ») ou une entrée
-/// (« Annuaire », « Claire Martin »).
+/// L'entrée du référentiel de la DSI qui permettait de décider, citée dans le
+/// feedback avec l'identifiant que la DSI voit : « P1 » (Mots de passe),
+/// « A3 » (Claire Martin), « D1 » (nordaxis.example)…
 class RuleRef {
   const RuleRef(this.id, this.title);
 
@@ -39,6 +39,36 @@ class Email {
     this.businessConsequence,
     required this.rules,
   });
+
+  factory Email.fromJson(Map<String, dynamic> json) {
+    final sender = json['sender'] as Map<String, dynamic>;
+
+    List<String> strings(String key) =>
+        (json[key] as List<dynamic>).cast<String>();
+
+    return Email(
+      id: json['id'] as String,
+      senderName: sender['name'] as String,
+      senderAddress: sender['address'] as String,
+      time: json['time'] as String,
+      subject: json['subject'] as String,
+      body: strings('body'),
+      links: strings('links'),
+      attachments: strings('attachments'),
+      category: json['category'] as String,
+      expectedDecision: Decision.values.byName(
+        json['expected_decision'] as String,
+      ),
+      explanation: json['explanation'] as String,
+      businessConsequence: json['business_consequence'] as String?,
+      rules: [
+        for (final rule
+            in (json['referential_rules'] as List<dynamic>)
+                .cast<Map<String, dynamic>>())
+          RuleRef(rule['id'] as String, rule['title'] as String),
+      ],
+    );
+  }
 
   final String id;
   final String senderName;
@@ -83,6 +113,23 @@ class UserScenario {
     required this.emails,
     this.timeLimit,
   });
+
+  factory UserScenario.fromJson(Map<String, dynamic> json) {
+    final seconds = json['time_limit_seconds'] as int?;
+
+    return UserScenario(
+      id: json['id'] as String,
+      version: json['version'] as int,
+      day: json['day'] as int,
+      title: json['title'] as String,
+      timeLimit: seconds == null ? null : Duration(seconds: seconds),
+      emails: [
+        for (final email
+            in (json['emails'] as List<dynamic>).cast<Map<String, dynamic>>())
+          Email.fromJson(email),
+      ],
+    );
+  }
 
   final String id;
   final int version;

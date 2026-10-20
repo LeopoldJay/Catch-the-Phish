@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../mail_theme.dart';
-import '../models/game.dart';
 import '../theme.dart';
+import 'game.dart';
+import 'mail_theme.dart';
 
 /// Points avec leur signe : « +2 », « -1 », « 0 ».
 String formatPoints(int points) => points > 0 ? '+$points' : '$points';
@@ -189,6 +189,27 @@ class MailTextButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
       ),
       child: Text(label),
+    );
+  }
+}
+
+/// Barre du haut avec un seul bouton retour (« ‹ Rôle »).
+class MailBackBar extends StatelessWidget {
+  const MailBackBar(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: MailTextButton(
+          label,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
     );
   }
 }

@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../data/user_tutorial.dart';
-import '../mail_theme.dart';
-import '../models/game.dart';
-import '../models/user_scenario.dart';
 import '../theme.dart';
-import '../widgets/mail_widgets.dart';
 import 'email_screen.dart';
+import 'game.dart';
+import 'mail_theme.dart';
+import 'mail_widgets.dart';
 import 'summary_screen.dart';
+import 'user_scenario.dart';
 
 /// La boîte de réception d'une journée. Le score vit sur ce téléphone.
 class InboxScreen extends StatefulWidget {
-  const InboxScreen({super.key, this.pseudo, this.scenario = userTutorial});
+  const InboxScreen({super.key, required this.scenario, this.pseudo});
+
+  final UserScenario scenario;
 
   /// `null` : partie jouée sans envoi des résultats.
   final String? pseudo;
-  final UserScenario scenario;
 
   @override
   State<InboxScreen> createState() => _InboxScreenState();

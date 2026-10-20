@@ -2,25 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:catch_the_phish/app.dart';
-import 'package:catch_the_phish/data/user_tutorial.dart';
-import 'package:catch_the_phish/mail_theme.dart';
-import 'package:catch_the_phish/models/game.dart';
-import 'package:catch_the_phish/models/user_scenario.dart';
-import 'package:catch_the_phish/screens/inbox_screen.dart';
 import 'package:catch_the_phish/screens/user_screen.dart';
-import 'package:catch_the_phish/widgets/mail_widgets.dart';
+import 'package:catch_the_phish/user/inbox_screen.dart';
+import 'package:catch_the_phish/user/mail_theme.dart';
+import 'package:catch_the_phish/user/user_scenario.dart';
+import 'package:catch_the_phish/user/user_scenario_repository.dart';
 
-final _emails = userTutorial.emails;
+import 'helpers.dart';
 
-/// Le tutoriel, mais en 5 minutes chrono.
-final _timedDay = UserScenario(
-  id: 'test',
-  version: 1,
-  day: 1,
-  title: 'Journée test',
-  emails: _emails,
-  timeLimit: const Duration(minutes: 5),
-);
+final _emails = tutorial.emails;
 
 /// Compte les écrans ouverts.
 class _PushCounter extends NavigatorObserver {
@@ -28,13 +18,6 @@ class _PushCounter extends NavigatorObserver {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => count++;
-}
-
-/// Une horloge que le test avance à la main.
-class _Clock {
-  var now = DateTime(2026, 11, 30, 9);
-
-  void advance(Duration duration) => now = now.add(duration);
 }
 
 /// Le point bleu « non lu » sur la ligne de [sender] dans la boîte.
@@ -48,9 +31,6 @@ Finder _unreadDot(String sender) => find.descendant(
   ),
 );
 
-Future<void> _openInbox(WidgetTester tester) =>
-    tester.pumpWidget(const MaterialApp(home: InboxScreen()));
-
 /// Touche un bouton, quitte à faire défiler l'écran pour l'atteindre.
 Future<void> _tap(WidgetTester tester, String text) async {
   await tester.ensureVisible(find.text(text));
@@ -59,112 +39,28 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// L'écran du pseudo, avec le tutoriel comme seule journée.
+Future<void> _openUserScreen(WidgetTester tester) => tester.pumpWidget(
+  MaterialApp(home: UserScreen(repository: FakeRepository([tutorial]))),
+);
+
+/// Du pseudo jusqu'au top départ du tutoriel.
+Future<void> _startTutorial(WidgetTester tester, {String? pseudo}) async {
+  await _openUserScreen(tester);
+  if (pseudo == null) {
+    await _tap(tester, 'Jouer sans envoyer mes résultats');
+  } else {
+    await tester.enterText(find.byType(TextField), pseudo);
+    await _tap(tester, "J'accepte et je continue");
+  }
+  await _tap(tester, tutorial.title);
+  await _tap(tester, 'Top départ');
+}
+
+Future<void> _openInbox(WidgetTester tester) =>
+    tester.pumpWidget(MaterialApp(home: InboxScreen(scenario: tutorial)));
+
 void main() {
-  test('la matrice de score suit le plan', () {
-    final phishing = _emails.firstWhere((email) => email.isPhishing);
-    final legit = _emails.firstWhere((email) => !email.isPhishing);
-
-    expect(phishing.pointsFor(Decision.report), 2);
-    expect(phishing.pointsFor(Decision.accept), -2);
-    expect(legit.pointsFor(Decision.accept), 1);
-    expect(legit.pointsFor(Decision.report), -1);
-    expect(userTutorial.maxScore, 8);
-  });
-
-  test('le temps de jeu ne compte ni le feedback ni le récapitulatif', () {
-    final clock = _Clock();
-    final game = Game(userTutorial, clock: () => clock.now);
-
-    clock.advance(const Duration(seconds: 10));
-    game.open(_emails[0]);
-    clock.advance(const Duration(seconds: 20));
-    game.decide(_emails[0], Decision.accept);
-    clock.advance(const Duration(minutes: 1)); // lecture du feedback
-    expect(game.elapsed, const Duration(seconds: 30));
-
-    game.open(_emails[1]);
-    clock.advance(const Duration(seconds: 5));
-    game.finish();
-    clock.advance(const Duration(minutes: 10)); // sur le récapitulatif
-    expect(game.elapsed, const Duration(seconds: 35));
-  });
-
-  test('une décision est unique et son temps est noté', () {
-    final clock = _Clock();
-    final game = Game(userTutorial, clock: () => clock.now);
-    final email = _emails.first;
-
-    game.open(email);
-    clock.advance(const Duration(seconds: 12));
-    game.decide(email, Decision.accept);
-    game.decide(email, Decision.report); // double appui
-
-    expect(game.decisionFor(email), Decision.accept);
-    expect(game.decisionsForResults, [
-      {
-        'email_id': email.id,
-        'decision_taken': 'accept',
-        'expected_decision': 'accept',
-        'decision_time_ms': 12000,
-      },
-    ]);
-  });
-
-  test("le temps restant s'arrête à zéro", () {
-    final clock = _Clock();
-    final game = Game(_timedDay, clock: () => clock.now);
-
-    clock.advance(const Duration(minutes: 4, seconds: 30));
-    expect(game.remaining, const Duration(seconds: 30));
-
-    clock.advance(const Duration(minutes: 10));
-    expect(game.remaining, Duration.zero);
-    expect(Game(userTutorial).remaining, isNull);
-  });
-
-  testWidgets('la pastille affiche le temps restant', (tester) async {
-    final clock = _Clock();
-    final game = Game(_timedDay, clock: () => clock.now);
-    await tester.pumpWidget(MaterialApp(home: TimerPill(game: game)));
-    expect(find.text('5:00'), findsOneWidget);
-
-    clock.advance(const Duration(minutes: 4, seconds: 30));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('0:30'), findsOneWidget);
-
-    // Arrête le chrono de la pastille.
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('le feedback dit si le timer est en pause', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(home: InboxScreen(scenario: _timedDay)),
-    );
-    await _tap(tester, 'Claire Martin');
-    await _tap(tester, 'Accepter');
-
-    expect(find.text('Timer en pause'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  test('le tutoriel reprend le contenu validé', () {
-    expect(_emails.map((email) => email.id).toSet(), hasLength(5));
-    expect(_emails.map((email) => email.expectedDecision), [
-      Decision.accept,
-      Decision.report,
-      Decision.accept,
-      Decision.report,
-      Decision.report,
-    ]);
-    for (final email in _emails) {
-      // Un faux positif est toujours possible sur un email légitime.
-      expect(email.businessConsequence != null, !email.isPhishing);
-      for (final link in email.links) {
-        expect(email.body, contains(link));
-      }
-    }
-  });
-
   test('un pseudo fait 2 à 20 lettres, chiffres, « - » ou « _ »', () {
     for (final pseudo in ['renard42', 'Élodie', 'jean-luc_2']) {
       expect(isValidPseudo(pseudo), isTrue, reason: pseudo);
@@ -183,7 +79,7 @@ void main() {
   });
 
   testWidgets('le pseudo est vérifié avant de jouer', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: UserScreen()));
+    await _openUserScreen(tester);
     await tester.enterText(find.byType(TextField), 'Jean Dupont');
     await _tap(tester, "J'accepte et je continue");
 
@@ -191,19 +87,72 @@ void main() {
       find.text('2 à 20 caractères : lettres, chiffres, « - » ou « _ ».'),
       findsOneWidget,
     );
-    expect(find.byType(InboxScreen), findsNothing);
+    expect(find.text('Journée'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'renard42');
     await _tap(tester, "J'accepte et je continue");
+    await _tap(tester, tutorial.title);
+
+    expect(find.text('Pseudo : renard42'), findsOneWidget);
+
+    await _tap(tester, 'Top départ');
 
     final inbox = tester.widget<InboxScreen>(find.byType(InboxScreen));
     expect(inbox.pseudo, 'renard42');
   });
 
+  testWidgets('on peut jouer sans envoyer ses résultats', (tester) async {
+    await _openUserScreen(tester);
+    await _tap(tester, 'Jouer sans envoyer mes résultats');
+    await _tap(tester, tutorial.title);
+
+    expect(find.text('Partie sans envoi des résultats'), findsOneWidget);
+
+    await _tap(tester, 'Top départ');
+
+    final inbox = tester.widget<InboxScreen>(find.byType(InboxScreen));
+    expect(inbox.pseudo, isNull);
+  });
+
+  testWidgets('la journée chargée montre le code à comparer avec la DSI', (
+    tester,
+  ) async {
+    await _openUserScreen(tester);
+    await _tap(tester, 'Jouer sans envoyer mes résultats');
+
+    expect(find.text('J0'), findsOneWidget);
+    expect(find.text('5 emails · sans timer'), findsOneWidget);
+
+    await _tap(tester, tutorial.title);
+
+    expect(find.text('tutoriel · v1'), findsOneWidget);
+    expect(find.text('Source : test'), findsOneWidget);
+  });
+
+  testWidgets('une erreur de chargement est signalée', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: UserScreen(repository: _FailingRepository())),
+    );
+    await _tap(tester, 'Jouer sans envoyer mes résultats');
+
+    expect(find.text('Impossible de charger les journées.'), findsOneWidget);
+  });
+
+  testWidgets("quitter la boîte ramène au choix de la journée", (tester) async {
+    await _startTutorial(tester);
+    await _tap(tester, 'Quitter');
+
+    expect(find.byType(InboxScreen), findsNothing);
+    expect(
+      find.text('Choisissez la même journée que votre binôme.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets("le clavier ne revient pas au retour sur l'écran du pseudo", (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: UserScreen()));
+    await _openUserScreen(tester);
     await tester.enterText(find.byType(TextField), 'renard42');
     await _tap(tester, "J'accepte et je continue");
     // Le retour système d'Android (bouton ou geste).
@@ -217,7 +166,10 @@ void main() {
   testWidgets("un double appui rapide n'ouvre qu'un écran", (tester) async {
     final pushes = _PushCounter();
     await tester.pumpWidget(
-      MaterialApp(home: const UserScreen(), navigatorObservers: [pushes]),
+      MaterialApp(
+        home: UserScreen(repository: FakeRepository([tutorial])),
+        navigatorObservers: [pushes],
+      ),
     );
     await tester.enterText(find.byType(TextField), 'renard42');
 
@@ -228,20 +180,12 @@ void main() {
       warnIfMissed: false,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Claire Martin'));
-    await tester.tap(find.text('Claire Martin'), warnIfMissed: false);
+    await tester.tap(find.text(tutorial.title));
+    await tester.tap(find.text(tutorial.title), warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    // L'accueil, la boîte de réception et l'email.
+    // Le pseudo, le choix de la journée et la journée chargée.
     expect(pushes.count, 3);
-  });
-
-  testWidgets('on peut jouer sans envoyer ses résultats', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: UserScreen()));
-    await _tap(tester, 'Jouer sans envoyer mes résultats');
-
-    final inbox = tester.widget<InboxScreen>(find.byType(InboxScreen));
-    expect(inbox.pseudo, isNull);
   });
 
   testWidgets('un email ouvert perd son point « non lu »', (tester) async {
@@ -274,6 +218,17 @@ void main() {
     expect(find.text('Bien vu !'), findsOneWidget);
     expect(find.text('+1'), findsOneWidget);
     expect(find.text(_emails.first.explanation), findsOneWidget);
+    // Les identifiants que la DSI voit dans son référentiel.
+    expect(find.textContaining('A3', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('le feedback dit si le timer est en pause', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: InboxScreen(scenario: timedDay)));
+    await _tap(tester, 'Claire Martin');
+    await _tap(tester, 'Accepter');
+
+    expect(find.text('Timer en pause'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('un faux positif montre sa conséquence métier', (tester) async {
@@ -298,7 +253,7 @@ void main() {
   });
 
   testWidgets('on joue tout le tutoriel sans faute', (tester) async {
-    await _openInbox(tester);
+    await _startTutorial(tester, pseudo: 'renard42');
     await _tap(tester, 'Claire Martin');
 
     for (final email in _emails) {
@@ -310,7 +265,7 @@ void main() {
       );
     }
 
-    expect(find.text('Fin · Tutoriel'), findsOneWidget);
+    expect(find.text(tutorial.title), findsOneWidget);
     expect(find.text('+8'), findsOneWidget);
     expect(find.text('5/5 traités'), findsOneWidget);
 
@@ -324,9 +279,12 @@ void main() {
   testWidgets("le retour depuis le récapitulatif mène à l'accueil", (
     tester,
   ) async {
+    // La vraie app, avec les journées embarquées dans les assets.
     await tester.pumpWidget(const CatchThePhishApp());
     await _tap(tester, 'Utilisateur');
     await _tap(tester, 'Jouer sans envoyer mes résultats');
+    await _tap(tester, tutorial.title);
+    await _tap(tester, 'Top départ');
     await _tap(tester, 'Terminer la journée');
     // Le retour système d'Android (bouton ou geste).
     await tester.binding.handlePopRoute();
@@ -355,9 +313,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(const MaterialApp(home: UserScreen()));
-    await tester.enterText(find.byType(TextField), 'renard42');
-    await _tap(tester, "J'accepte et je continue");
+    await _startTutorial(tester, pseudo: 'renard42');
     // La liste ne construit que les lignes proches de l'écran.
     await tester.scrollUntilVisible(
       find.text('Comptabilité Fournisseurs'),
@@ -372,4 +328,15 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+}
+
+/// Un chargement qui échoue, comme un fichier JSON mal formé.
+class _FailingRepository implements UserScenarioRepository {
+  const _FailingRepository();
+
+  @override
+  String get sourceLabel => 'test';
+
+  @override
+  Future<List<UserScenario>> loadAll() async => throw const FormatException();
 }

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../mail_theme.dart';
-import '../models/game.dart';
-import '../models/user_scenario.dart';
 import '../theme.dart';
-import '../widgets/feedback_sheet.dart';
-import '../widgets/mail_widgets.dart';
+import 'feedback_sheet.dart';
+import 'game.dart';
+import 'mail_theme.dart';
+import 'mail_widgets.dart';
 import 'summary_screen.dart';
+import 'user_scenario.dart';
 
 /// Un email ouvert : on le lit, on décide, puis le feedback s'affiche.
 class EmailScreen extends StatefulWidget {

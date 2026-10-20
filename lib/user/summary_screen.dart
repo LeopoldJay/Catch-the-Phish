@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../mail_theme.dart';
-import '../models/game.dart';
-import '../widgets/mail_widgets.dart';
+import 'game.dart';
+import 'mail_theme.dart';
+import 'mail_widgets.dart';
 
 /// Récapitulatif de fin de journée : score, quota et réussite par type
 /// d'email.
@@ -60,7 +60,7 @@ class SummaryScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Fin · ${scenario.title}',
+                              scenario.title,
                               style: const TextStyle(
                                 fontSize: 30,
                                 fontWeight: FontWeight.w700,

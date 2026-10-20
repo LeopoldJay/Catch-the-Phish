@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../mail_theme.dart';
-import '../widgets/mail_widgets.dart';
-import 'inbox_screen.dart';
+import '../user/day_screens.dart';
+import '../user/mail_theme.dart';
+import '../user/mail_widgets.dart';
+import '../user/user_scenario_repository.dart';
 
 /// Ce que le jeu collecte, affiché avant le consentement (RGPD).
 const _collectedData = [
@@ -19,10 +20,15 @@ bool isValidPseudo(String pseudo) => RegExp(
   caseSensitive: false,
 ).hasMatch(pseudo);
 
-/// L'Utilisateur avant de jouer : ce qui est collecté, son pseudo et son
+/// Entrée du rôle Utilisateur : ce qui est collecté, son pseudo et son
 /// consentement. Il peut aussi jouer sans envoyer ses résultats.
 class UserScreen extends StatefulWidget {
-  const UserScreen({super.key});
+  const UserScreen({
+    super.key,
+    this.repository = const AssetUserScenarioRepository(),
+  });
+
+  final UserScenarioRepository repository;
 
   @override
   State<UserScreen> createState() => _UserScreenState();
@@ -38,13 +44,17 @@ class _UserScreenState extends State<UserScreen> {
     super.dispose();
   }
 
-  /// Ouvre la boîte de réception. Sans pseudo, les résultats ne seront pas
+  /// Passe au choix de la journée. Sans pseudo, les résultats ne seront pas
   /// envoyés.
   void _play(String? pseudo) {
     // Sinon le champ reprend le focus au retour et rouvre le clavier.
     FocusManager.instance.primaryFocus?.unfocus();
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => InboxScreen(pseudo: pseudo)));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            DayScreen(repository: widget.repository, pseudo: pseudo),
+      ),
+    );
   }
 
   void _accept() {
@@ -70,16 +80,7 @@ class _UserScreenState extends State<UserScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: MailTextButton(
-                    '‹ Rôle',
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                ),
-              ),
+              const MailBackBar('‹ Rôle'),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
