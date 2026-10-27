@@ -111,6 +111,7 @@ class UserScenario {
     required this.day,
     required this.title,
     required this.emails,
+    required this.requiredQuota,
     this.timeLimit,
   });
 
@@ -123,6 +124,7 @@ class UserScenario {
       day: json['day'] as int,
       title: json['title'] as String,
       timeLimit: seconds == null ? null : Duration(seconds: seconds),
+      requiredQuota: json['required_quota'] as int,
       emails: [
         for (final email
             in (json['emails'] as List<dynamic>).cast<Map<String, dynamic>>())
@@ -141,6 +143,10 @@ class UserScenario {
 
   /// Durée de la journée. `null` : sans timer, comme le tutoriel.
   final Duration? timeLimit;
+
+  /// Nombre d'emails à traiter dans la journée. L'atteindre ne termine pas
+  /// la journée.
+  final int requiredQuota;
 
   /// Code à comparer à l'oral avec la DSI : « tutoriel · v1 ».
   String get versionCode => '$id · v$version';

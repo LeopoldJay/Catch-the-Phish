@@ -61,6 +61,11 @@ class Game extends ChangeNotifier {
     return left.isNegative ? Duration.zero : left;
   }
 
+  /// Le timer est arrivé à 0 : la journée est terminée.
+  bool get timerExpired => remaining == Duration.zero;
+
+  bool get quotaReached => treatedCount >= scenario.requiredQuota;
+
   /// L'Utilisateur ouvre un email : le temps de décision part de là.
   void open(Email email) {
     resume();

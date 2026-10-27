@@ -63,9 +63,14 @@ class SenderAvatar extends StatelessWidget {
 /// Pastille du timer : le temps restant, en rouge pendant la dernière
 /// minute, ou « Sans timer » pour le tutoriel.
 class TimerPill extends StatefulWidget {
-  const TimerPill({super.key, required this.game});
+  const TimerPill({super.key, required this.game, this.onTimeUp});
 
   final Game game;
+
+  /// Appelé quand le temps est écoulé, seulement si l'écran de la pastille
+  /// est celui affiché : la boîte de réception, restée sous l'email ouvert,
+  /// ne réagit pas.
+  final VoidCallback? onTimeUp;
 
   @override
   State<TimerPill> createState() => _TimerPillState();
@@ -78,11 +83,14 @@ class _TimerPillState extends State<TimerPill> {
   void initState() {
     super.initState();
     if (widget.game.remaining != null) {
-      _ticker = Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => setState(() {}),
-      );
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     }
+  }
+
+  void _tick() {
+    setState(() {});
+    final isShown = ModalRoute.of(context)?.isCurrent ?? true;
+    if (widget.game.timerExpired && isShown) widget.onTimeUp?.call();
   }
 
   @override

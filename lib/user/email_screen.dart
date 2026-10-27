@@ -34,17 +34,22 @@ class _EmailScreenState extends State<EmailScreen> {
     final game = widget.game;
     final next = game.nextAfter(widget.email);
     if (next == null) {
-      game.finish();
+      _finishDay();
     } else {
       game.open(next);
+      _replaceWith(EmailScreen(game: game, email: next));
     }
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => next == null
-            ? SummaryScreen(game: game)
-            : EmailScreen(game: game, email: next),
-      ),
-    );
+  }
+
+  /// Fin de la journée : tout est traité, ou le timer est écoulé.
+  void _finishDay() {
+    widget.game.finish();
+    _replaceWith(SummaryScreen(game: widget.game));
+  }
+
+  void _replaceWith(Widget screen) {
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => screen));
   }
 
   @override
@@ -71,7 +76,8 @@ class _EmailScreenState extends State<EmailScreen> {
                     _TopBar(
                       game: game,
                       quota:
-                          '${game.treatedCount}/${game.scenario.emails.length}',
+                          '${game.treatedCount}/${game.scenario.requiredQuota}',
+                      onTimeUp: _finishDay,
                     ),
                     Expanded(
                       child: SingleChildScrollView(
@@ -151,10 +157,15 @@ class _EmailScreenState extends State<EmailScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.game, required this.quota});
+  const _TopBar({
+    required this.game,
+    required this.quota,
+    required this.onTimeUp,
+  });
 
   final Game game;
   final String quota;
+  final VoidCallback onTimeUp;
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +193,7 @@ class _TopBar extends StatelessWidget {
                   color: MailColors.textMuted,
                 ),
               ),
-              TimerPill(game: game),
+              TimerPill(game: game, onTimeUp: onTimeUp),
             ],
           ),
         ],
