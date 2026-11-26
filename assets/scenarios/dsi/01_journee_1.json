@@ -1,0 +1,139 @@
+{
+  "id": "journee-1",
+  "version": 1,
+  "title": "Journée 1",
+  "referential": {
+    "official_domains": [
+      {
+        "id": "D1",
+        "domain": "nordaxis.example",
+        "description": "Messagerie de l'entreprise."
+      },
+      {
+        "id": "D2",
+        "domain": "intranet.nordaxis.example",
+        "description": "Intranet (pages internes, espace documents)."
+      },
+      {
+        "id": "D3",
+        "domain": "achats.nordaxis.example",
+        "description": "Plateforme achats (factures fournisseurs)."
+      }
+    ],
+    "contacts": [
+      {
+        "id": "A1",
+        "name": "Sophie Laurent",
+        "role": "Directrice générale",
+        "email": "s.laurent@nordaxis.example",
+        "phone": "poste 1001"
+      },
+      {
+        "id": "A2",
+        "name": "Marc Petit",
+        "role": "Directeur financier",
+        "email": "m.petit@nordaxis.example",
+        "phone": "poste 1100"
+      },
+      {
+        "id": "A3",
+        "name": "Claire Martin",
+        "role": "Ressources humaines",
+        "email": "c.martin@nordaxis.example",
+        "phone": "poste 1204"
+      },
+      {
+        "id": "A4",
+        "name": "Hugo Bernard",
+        "role": "DSI — responsable messagerie",
+        "email": "h.bernard@nordaxis.example",
+        "phone": "poste 1300"
+      },
+      {
+        "id": "A5",
+        "name": "Service comptable",
+        "role": "Comptabilité",
+        "email": "compta@nordaxis.example",
+        "phone": "poste 1150"
+      },
+      {
+        "id": "A6",
+        "name": "Léa Moreau",
+        "role": "Assistante achats",
+        "email": "l.moreau@nordaxis.example",
+        "phone": "poste 1152",
+        "is_new": true
+      },
+      {
+        "id": "A7",
+        "name": "Papeterie Durand",
+        "role": "Fournisseur (fournitures de bureau)",
+        "email": "commandes@papeterie-durand.example",
+        "phone": "01 99 00 31 62",
+        "is_new": true
+      }
+    ],
+    "procedures": [
+      {
+        "id": "P1",
+        "title": "Mots de passe",
+        "text": "La DSI ne demande jamais de mot de passe, ni par email ni par téléphone."
+      },
+      {
+        "id": "P2",
+        "title": "Factures fournisseurs",
+        "text": "Les factures fournisseurs arrivent uniquement par la plateforme achats (achats.nordaxis.example), jamais en pièce jointe d'un email."
+      },
+      {
+        "id": "P3",
+        "title": "Virements exceptionnels",
+        "text": "Tout virement exceptionnel doit être confirmé par téléphone auprès du directeur financier (poste 1100), même si la demande vient de la direction."
+      },
+      {
+        "id": "P4",
+        "title": "Maintenances informatiques",
+        "text": "Les maintenances informatiques sont annoncées à l'avance par la DSI, avec le détail sur l'intranet. Elles ne demandent jamais d'action de votre part."
+      },
+      {
+        "id": "P5",
+        "title": "Partage de documents",
+        "text": "Les documents internes se partagent uniquement par l'espace documents de l'intranet (intranet.nordaxis.example/documents), jamais par un service externe.",
+        "is_new": true
+      },
+      {
+        "id": "P6",
+        "title": "Changement de RIB",
+        "text": "Tout changement de coordonnées bancaires d'un fournisseur doit être confirmé en appelant le numéro de l'annuaire, jamais celui donné dans l'email.",
+        "is_new": true
+      }
+    ],
+    "warning_signals": [
+      {
+        "id": "S1",
+        "title": "Domaine imité",
+        "text": "Domaine qui imite un domaine officiel : lettre remplacée (0 au lieu de o), mot ajouté, tiret."
+      },
+      {
+        "id": "S2",
+        "title": "Pièce jointe exécutable",
+        "text": "Pièce jointe exécutable ou à double extension (.pdf.exe, .doc.js…)."
+      },
+      {
+        "id": "S3",
+        "title": "Urgence ou secret",
+        "text": "Urgence, menace ou demande de secret qui pousse à agir sans vérifier."
+      },
+      {
+        "id": "S4",
+        "title": "Messagerie personnelle",
+        "text": "Collègue ou dirigeant qui écrit depuis une messagerie personnelle ou gratuite."
+      },
+      {
+        "id": "S5",
+        "title": "Vrai domaine en fin d'adresse",
+        "text": "Le vrai domaine est à la fin de l'adresse : nordaxis.example.autre-site.example appartient à autre-site.example, pas à Nordaxis. Le https ne prouve pas qu'un site est légitime.",
+        "is_new": true
+      }
+    ]
+  }
+}
