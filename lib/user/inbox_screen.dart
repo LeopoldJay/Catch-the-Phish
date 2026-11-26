@@ -55,10 +55,49 @@ class _InboxScreenState extends State<InboxScreen> {
     _open(SummaryScreen(game: _game, outbox: widget.outbox));
   }
 
+  /// Quitter abandonne la journée : on demande confirmation. Le timer
+  /// continue pendant la question.
+  Future<void> _confirmQuit() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Theme(
+        data: mailTheme,
+        child: AlertDialog(
+          title: const Text('Quitter la journée ?'),
+          content: const Text(
+            'La partie en cours sera perdue et aucun résultat ne sera envoyé.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Continuer'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Quitter'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if ((confirmed ?? false) && mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final scenario = _game.scenario;
 
+    // « Quitter » et le retour d'Android passent tous deux par ici.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmQuit();
+      },
+      child: _buildInbox(scenario),
+    );
+  }
+
+  Widget _buildInbox(UserScenario scenario) {
     return Theme(
       data: mailTheme,
       child: Scaffold(
