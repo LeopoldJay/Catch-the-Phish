@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:catch_the_phish/app.dart';
 import 'package:catch_the_phish/screens/user_screen.dart';
 import 'package:catch_the_phish/user/inbox_screen.dart';
 import 'package:catch_the_phish/user/mail_theme.dart';
+import 'package:catch_the_phish/user/result_outbox.dart';
 import 'package:catch_the_phish/user/user_scenario.dart';
 import 'package:catch_the_phish/user/user_scenario_repository.dart';
 
@@ -39,14 +41,25 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-/// L'écran du pseudo, avec le tutoriel comme seule journée.
-Future<void> _openUserScreen(WidgetTester tester) => tester.pumpWidget(
-  MaterialApp(home: UserScreen(repository: FakeRepository([tutorial]))),
-);
+/// L'écran du pseudo, avec le tutoriel comme seule journée et un faux envoi
+/// des résultats.
+Future<void> _openUserScreen(WidgetTester tester, {FakeSender? sender}) =>
+    tester.pumpWidget(
+      MaterialApp(
+        home: UserScreen(
+          repository: FakeRepository([tutorial]),
+          outbox: ResultOutbox(sender: sender ?? FakeSender()),
+        ),
+      ),
+    );
 
 /// Du pseudo jusqu'au top départ du tutoriel.
-Future<void> _startTutorial(WidgetTester tester, {String? pseudo}) async {
-  await _openUserScreen(tester);
+Future<void> _startTutorial(
+  WidgetTester tester, {
+  String? pseudo,
+  FakeSender? sender,
+}) async {
+  await _openUserScreen(tester, sender: sender);
   if (pseudo == null) {
     await _tap(tester, 'Jouer sans envoyer mes résultats');
   } else {
@@ -61,6 +74,8 @@ Future<void> _openInbox(WidgetTester tester) =>
     tester.pumpWidget(MaterialApp(home: InboxScreen(scenario: tutorial)));
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   test('un pseudo fait 2 à 20 lettres, chiffres, « - » ou « _ »', () {
     for (final pseudo in ['renard42', 'Élodie', 'jean-luc_2']) {
       expect(isValidPseudo(pseudo), isTrue, reason: pseudo);
@@ -312,6 +327,49 @@ void main() {
     expect(find.text('Boîte de réception'), findsOneWidget);
     expect(find.text('0/5'), findsOneWidget);
     expect(_unreadDot('Claire Martin'), findsOneWidget);
+  });
+
+  group('en fin de journée, le résultat', () {
+    testWidgets('est envoyé, une fois par partie', (tester) async {
+      final sender = FakeSender();
+      await _startTutorial(tester, pseudo: 'renard42', sender: sender);
+      await _tap(tester, 'Terminer la journée');
+
+      expect(find.text('Résultats envoyés'), findsOneWidget);
+      expect(sender.sent.single['pseudo'], 'renard42');
+      expect(sender.sent.single['scenario_id'], 'tutoriel');
+
+      await _tap(tester, 'Rejouer la journée');
+      await _tap(tester, 'Terminer la journée');
+
+      expect(sender.sent, hasLength(2));
+      expect(sender.sent[1]['id'], isNot(sender.sent[0]['id']));
+    });
+
+    testWidgets("attend sur le téléphone si l'envoi échoue", (tester) async {
+      final sender = FakeSender()..online = false;
+      await _startTutorial(tester, pseudo: 'renard42', sender: sender);
+      await _tap(tester, 'Terminer la journée');
+
+      expect(
+        find.text('Résultats enregistrés : envoi au prochain lancement'),
+        findsOneWidget,
+      );
+
+      // Au lancement suivant de l'app.
+      sender.online = true;
+      await tester.runAsync(() => ResultOutbox(sender: sender).flush());
+      expect(sender.sent.single['pseudo'], 'renard42');
+    });
+
+    testWidgets("n'est pas envoyé sans pseudo", (tester) async {
+      final sender = FakeSender();
+      await _startTutorial(tester, sender: sender);
+      await _tap(tester, 'Terminer la journée');
+
+      expect(find.text('Partie sans envoi des résultats'), findsOneWidget);
+      expect(sender.sent, isEmpty);
+    });
   });
 
   testWidgets("le retour depuis le récapitulatif mène à l'accueil", (

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../user/day_screens.dart';
 import '../user/mail_theme.dart';
 import '../user/mail_widgets.dart';
+import '../user/result_outbox.dart';
 import '../user/user_scenario_repository.dart';
 
 /// Ce que le jeu collecte, affiché avant le consentement (RGPD).
@@ -26,9 +27,13 @@ class UserScreen extends StatefulWidget {
   const UserScreen({
     super.key,
     this.repository = const AssetUserScenarioRepository(),
+    this.outbox = const ResultOutbox(),
   });
 
   final UserScenarioRepository repository;
+
+  /// La file d'envoi des résultats (fausse dans les tests).
+  final ResultOutbox outbox;
 
   @override
   State<UserScreen> createState() => _UserScreenState();
@@ -51,8 +56,11 @@ class _UserScreenState extends State<UserScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            DayScreen(repository: widget.repository, pseudo: pseudo),
+        builder: (_) => DayScreen(
+          repository: widget.repository,
+          outbox: widget.outbox,
+          pseudo: pseudo,
+        ),
       ),
     );
   }

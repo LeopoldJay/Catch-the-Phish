@@ -4,14 +4,21 @@ import '../theme.dart';
 import 'inbox_screen.dart';
 import 'mail_theme.dart';
 import 'mail_widgets.dart';
+import 'result_outbox.dart';
 import 'user_scenario.dart';
 import 'user_scenario_repository.dart';
 
 /// Choix de la journée : la même que celle chargée par la DSI.
 class DayScreen extends StatefulWidget {
-  const DayScreen({super.key, required this.repository, this.pseudo});
+  const DayScreen({
+    super.key,
+    required this.repository,
+    required this.outbox,
+    this.pseudo,
+  });
 
   final UserScenarioRepository repository;
+  final ResultOutbox outbox;
 
   /// `null` : partie jouée sans envoi des résultats.
   final String? pseudo;
@@ -30,6 +37,7 @@ class _DayScreenState extends State<DayScreen> {
         builder: (_) => DayLoadedScreen(
           scenario: scenario,
           sourceLabel: widget.repository.sourceLabel,
+          outbox: widget.outbox,
           pseudo: widget.pseudo,
         ),
       ),
@@ -188,11 +196,13 @@ class DayLoadedScreen extends StatelessWidget {
     super.key,
     required this.scenario,
     required this.sourceLabel,
+    required this.outbox,
     this.pseudo,
   });
 
   final UserScenario scenario;
   final String sourceLabel;
+  final ResultOutbox outbox;
   final String? pseudo;
 
   @override
@@ -279,8 +289,11 @@ class DayLoadedScreen extends StatelessWidget {
                   // « Quitter » dans la boîte ramènera au choix de la journée.
                   onPressed: () => Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder: (_) =>
-                          InboxScreen(scenario: scenario, pseudo: pseudo),
+                      builder: (_) => InboxScreen(
+                        scenario: scenario,
+                        outbox: outbox,
+                        pseudo: pseudo,
+                      ),
                     ),
                   ),
                 ),

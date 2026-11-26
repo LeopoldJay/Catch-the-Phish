@@ -5,6 +5,7 @@ import 'email_screen.dart';
 import 'game.dart';
 import 'mail_theme.dart';
 import 'mail_widgets.dart';
+import 'result_outbox.dart';
 import 'summary_screen.dart';
 import 'user_scenario.dart';
 
@@ -13,11 +14,13 @@ class InboxScreen extends StatefulWidget {
   const InboxScreen({
     super.key,
     required this.scenario,
+    this.outbox = const ResultOutbox(),
     this.pseudo,
     this.clock,
   });
 
   final UserScenario scenario;
+  final ResultOutbox outbox;
 
   /// `null` : partie jouée sans envoi des résultats.
   final String? pseudo;
@@ -49,7 +52,7 @@ class _InboxScreenState extends State<InboxScreen> {
   /// Fin de la journée, par le bouton ou par le timer.
   void _finishDay() {
     _game.finish();
-    _open(SummaryScreen(game: _game));
+    _open(SummaryScreen(game: _game, outbox: widget.outbox));
   }
 
   @override
@@ -133,7 +136,13 @@ class _InboxScreenState extends State<InboxScreen> {
                           decision: _game.decisionFor(email),
                           onTap: () {
                             _game.open(email);
-                            _open(EmailScreen(game: _game, email: email));
+                            _open(
+                              EmailScreen(
+                                game: _game,
+                                outbox: widget.outbox,
+                                email: email,
+                              ),
+                            );
                           },
                         ),
                     ],

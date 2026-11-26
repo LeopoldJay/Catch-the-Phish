@@ -129,7 +129,7 @@ ResultatPartie  (table resultats_parties, insertion seule)
 ## 5. Hors-ligne
 
 - **Chargement** : d'abord Supabase (délai de 5 s), sinon la copie embarquée. La provenance s'affiche (« hors-ligne »). Un cache local de la dernière version téléchargée pourra être ajouté.
-- **Envoi du résultat** : une file d'attente locale persistée (outbox). L'UUID est généré côté client, et un conflit de clé est traité comme un succès. Un nouvel essai a lieu au lancement suivant.
+- **Envoi du résultat** (fait) : une file d'attente locale persistée (outbox, `lib/user/result_outbox.dart`). L'UUID est généré côté client, et un conflit de clé est traité comme un succès. Un nouvel essai a lieu au lancement suivant. Le récapitulatif indique si le résultat est parti ou s'il attend.
 - **Timer** : calculé à partir de l'heure de début. Une mise en arrière-plan (appel entrant, par exemple) ne le fausse donc pas. La reprise d'une partie interrompue est hors MVP.
 
 ## 6. Tester à deux pendant le développement

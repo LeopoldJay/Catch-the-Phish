@@ -49,6 +49,44 @@ void main() {
     ]);
   });
 
+  test('le résultat suit le format de resultats_parties', () {
+    final clock = TestClock();
+    final game = Game(tutorial, pseudo: 'renard42', clock: () => clock.now);
+
+    game.open(emails[0]);
+    clock.advance(const Duration(seconds: 12));
+    game.decide(emails[0], Decision.accept);
+    game.finish();
+
+    expect(game.resultRow, {
+      'id': game.id,
+      'pseudo': 'renard42',
+      'scenario_id': 'tutoriel',
+      'scenario_version': 1,
+      'played_at': DateTime(2026, 11, 30, 9).toUtc().toIso8601String(),
+      'duration_seconds': 12,
+      'score': 1,
+      'quota_reached': false,
+      'timer_expired': false,
+      'decisions': game.decisionsForResults,
+    });
+    // Un UUID, comme l'exige la colonne `id`.
+    expect(game.id, matches(RegExp(r'^[0-9a-f-]{36}$')));
+  });
+
+  test('sans pseudo, aucun résultat à envoyer', () {
+    expect(Game(tutorial).resultRow, isNull);
+  });
+
+  test('rejouer la journée est une nouvelle partie', () {
+    final game = Game(tutorial, pseudo: 'renard42');
+    final firstId = game.id;
+
+    game.restart();
+
+    expect(game.id, isNot(firstId));
+  });
+
   test("le temps restant s'arrête à zéro", () {
     final clock = TestClock();
     final game = Game(timedDay, clock: () => clock.now);
