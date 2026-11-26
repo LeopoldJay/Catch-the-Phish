@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 import 'user_scenario.dart';
 
@@ -17,6 +18,11 @@ class Game extends ChangeNotifier {
 
   /// L'heure actuelle, remplaçable dans les tests.
   final DateTime Function() _now;
+
+  /// Identifiant de cette partie dans `resultats_parties`. Généré ici : un
+  /// envoi répété après un échec ne la compte donc pas deux fois.
+  String get id => _id;
+  var _id = const Uuid().v4();
 
   final _decisions = <String, Decision>{};
   final _decisionTimes = <String, Duration>{};
@@ -108,6 +114,26 @@ class Game extends ChangeNotifier {
         },
   ];
 
+  /// La ligne à envoyer dans `resultats_parties`, ou `null` si l'Utilisateur
+  /// joue sans envoyer ses résultats.
+  Map<String, Object>? get resultRow {
+    final pseudo = this.pseudo;
+    if (pseudo == null) return null;
+    return {
+      'id': id,
+      'pseudo': pseudo,
+      'scenario_id': scenario.id,
+      'scenario_version': scenario.version,
+      // L'heure de la partie, pas celle de l'envoi (qui peut être différé).
+      'played_at': _startedAt.toUtc().toIso8601String(),
+      'duration_seconds': elapsed.inSeconds,
+      'score': score,
+      'quota_reached': quotaReached,
+      'timer_expired': timerExpired,
+      'decisions': decisionsForResults,
+    };
+  }
+
   /// Le prochain email à traiter après [email], en reprenant au début de la
   /// liste. `null` quand tout est traité.
   Email? nextAfter(Email email) {
@@ -117,7 +143,9 @@ class Game extends ChangeNotifier {
     return following.where((e) => decisionFor(e) == null).firstOrNull;
   }
 
+  /// Rejouer la journée est une nouvelle partie, avec son propre résultat.
   void restart() {
+    _id = const Uuid().v4();
     _decisions.clear();
     _decisionTimes.clear();
     _read.clear();

@@ -3,13 +3,60 @@ import 'package:flutter/material.dart';
 import 'game.dart';
 import 'mail_theme.dart';
 import 'mail_widgets.dart';
+import 'result_outbox.dart';
+
+/// Où en est l'envoi du résultat de la partie.
+enum _Sending {
+  disabled('Partie sans envoi des résultats'),
+  inProgress('Envoi des résultats…'),
+  sent('Résultats envoyés'),
+  queued('Résultats enregistrés : envoi au prochain lancement');
+
+  const _Sending(this.label);
+
+  final String label;
+}
 
 /// Récapitulatif de fin de journée : score, quota et réussite par type
-/// d'email.
-class SummaryScreen extends StatelessWidget {
-  const SummaryScreen({super.key, required this.game});
+/// d'email. C'est ici que le résultat de la partie est envoyé.
+class SummaryScreen extends StatefulWidget {
+  const SummaryScreen({super.key, required this.game, required this.outbox});
 
   final Game game;
+  final ResultOutbox outbox;
+
+  @override
+  State<SummaryScreen> createState() => _SummaryScreenState();
+}
+
+class _SummaryScreenState extends State<SummaryScreen> {
+  var _sending = _Sending.disabled;
+
+  Game get game => widget.game;
+
+  @override
+  void initState() {
+    super.initState();
+    final row = game.resultRow;
+    if (row != null) {
+      _sending = _Sending.inProgress;
+      _send(row);
+    }
+  }
+
+  /// Met le résultat en file d'attente, puis tente l'envoi. En cas d'échec,
+  /// il reste sur le téléphone jusqu'au prochain lancement de l'app.
+  Future<void> _send(Map<String, Object> row) async {
+    var sent = false;
+    try {
+      sent = await widget.outbox.submit(row);
+    } catch (_) {
+      // Stockage local indisponible : rien à faire de plus.
+    }
+    if (mounted) {
+      setState(() => _sending = sent ? _Sending.sent : _Sending.queued);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +173,14 @@ class SummaryScreen extends StatelessWidget {
                               ),
                             ),
                           ],
+                        ),
+                        Text(
+                          _sending.label,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: MailColors.textMuted,
+                          ),
                         ),
                       ],
                     ),

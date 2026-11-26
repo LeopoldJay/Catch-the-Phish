@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:catch_the_phish/user/result_outbox.dart';
 import 'package:catch_the_phish/user/user_scenario.dart';
 import 'package:catch_the_phish/user/user_scenario_repository.dart';
 
@@ -42,4 +43,17 @@ class TestClock {
   var now = DateTime(2026, 11, 30, 9);
 
   void advance(Duration duration) => now = now.add(duration);
+}
+
+/// Un faux envoi vers Supabase : il retient les lignes reçues, et échoue
+/// tant que [online] est faux.
+class FakeSender implements ResultSender {
+  var online = true;
+  final sent = <Map<String, dynamic>>[];
+
+  @override
+  Future<void> send(Map<String, dynamic> row) async {
+    if (!online) throw Exception('hors-ligne');
+    sent.add(row);
+  }
 }

@@ -5,14 +5,21 @@ import 'feedback_sheet.dart';
 import 'game.dart';
 import 'mail_theme.dart';
 import 'mail_widgets.dart';
+import 'result_outbox.dart';
 import 'summary_screen.dart';
 import 'user_scenario.dart';
 
 /// Un email ouvert : on le lit, on décide, puis le feedback s'affiche.
 class EmailScreen extends StatefulWidget {
-  const EmailScreen({super.key, required this.game, required this.email});
+  const EmailScreen({
+    super.key,
+    required this.game,
+    required this.outbox,
+    required this.email,
+  });
 
   final Game game;
+  final ResultOutbox outbox;
   final Email email;
 
   @override
@@ -37,14 +44,14 @@ class _EmailScreenState extends State<EmailScreen> {
       _finishDay();
     } else {
       game.open(next);
-      _replaceWith(EmailScreen(game: game, email: next));
+      _replaceWith(EmailScreen(game: game, outbox: widget.outbox, email: next));
     }
   }
 
   /// Fin de la journée : tout est traité, ou le timer est écoulé.
   void _finishDay() {
     widget.game.finish();
-    _replaceWith(SummaryScreen(game: widget.game));
+    _replaceWith(SummaryScreen(game: widget.game, outbox: widget.outbox));
   }
 
   void _replaceWith(Widget screen) {
