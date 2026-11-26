@@ -24,7 +24,7 @@ Le découplage de l'information est le moteur du jeu : l'Utilisateur voit l'emai
 | Données joueurs | Un **pseudo**, utilisé **seulement pour l'analyse**. Il n'est jamais relu par l'app : les résultats sont en écriture seule. |
 
 ### Conséquences sur l'architecture
-- **Tout l'état de la partie vit sur le téléphone de l'Utilisateur** : décisions, score, envoi du résultat. Celui de la DSI sert de lecteur du référentiel du jour, et le timer de la DSI est seulement indicatif.
+- **Tout l'état de la partie vit sur le téléphone de l'Utilisateur** : décisions, score, envoi du résultat. Celui de la DSI sert de lecteur du référentiel du jour et n'a pas de timer : le timer vit sur le téléphone de l'Utilisateur, qui le met en pause pendant chaque feedback, et un second timer sans synchronisation afficherait une valeur fausse.
 - Le réseau ne sert qu'à deux moments : **au chargement du scénario** et **à l'envoi du résultat**. La partie elle-même tourne entièrement en local.
 
 ```mermaid
@@ -82,11 +82,17 @@ UserScenario  (part de l'Utilisateur — table scenario_utilisateur)
 DsiScenario  (part de la DSI — table scenario_dsi)
  ├─ id, version, title
  └─ referential
-     ├─ official_domains[]
-     ├─ contacts[] {name, role, email, phone?}
-     ├─ procedures[] {id, text}       ex. P1 « La DSI ne demande jamais de mot de passe par email »
-     └─ warning_signals[] {id, text}  ex. S1 « Pièce jointe à double extension »
+     ├─ official_domains[] {id, domain, description, is_new?}   ex. D1 « nordaxis.example »
+     ├─ contacts[] {id, name, role, email, phone?, is_new?}      ex. A3 « Claire Martin »
+     ├─ procedures[] {id, title, text, is_new?}       ex. P1 « Mots de passe » : la DSI ne demande jamais de mot de passe
+     └─ warning_signals[] {id, title, text, is_new?}  ex. S2 « Pièce jointe exécutable » : double extension
+```
 
+- Pas de `time_limit_seconds` : la durée de la journée n'existe que dans la part de l'Utilisateur.
+- `is_new` (absent = faux) marque une entrée qui apparaît pour la première fois dans cette journée. Elle porte l'étiquette « NOUVEAU » et figure dans les nouveautés du jour.
+- Chaque entrée a un `id` explicite, préfixé par sa rubrique (D domaines, A annuaire, P procédures, S signaux). Il ne dépend pas de l'ordre du fichier : insérer une entrée ne renumérote pas les autres. Les emails de l'Utilisateur citent ces identifiants avec leur titre, et un test vérifie que chaque citation existe dans le référentiel de la même journée.
+
+```
 ResultatPartie  (table resultats_parties, insertion seule)
  ├─ id (UUID généré côté client), pseudo, scenario_id, scenario_version
  ├─ played_at, duration_seconds, score, quota_reached, timer_expired
@@ -143,16 +149,15 @@ ResultatPartie  (table resultats_parties, insertion seule)
 - Journée 0 (tutoriel, 4 ou 5 emails, sans timer) et 2 journées de 6 à 8 emails, chacune avec son référentiel DSI
 - Accueil : consentement et pseudo côté Utilisateur, choix du rôle, choix du scénario, code de version
 - Utilisateur : liste des emails, détail, Accepter / Signaler, **feedback après chaque email**, timer, quota, récapitulatif de fin de journée
-- DSI : référentiel du jour en onglets, recherche, nouveautés du jour mises en évidence
+- DSI : référentiel du jour en rubriques (domaines, annuaire, procédures, signaux), nouveautés du jour mises en évidence, pas de timer (il est sur le téléphone de l'Utilisateur). Pas de recherche : la DSI parcourt les rubriques pour trouver la règle
 - Score testé, envoi via la file d'attente, copie embarquée
 - Android et iOS
 
 ### À couper en priorité si ça dérape (dans cet ordre)
 1. La journée 2 (garder le tutoriel et la journée 1)
 2. Le build iOS natif (repli : Flutter web ouvert dans Safari sur l'iPhone)
-3. La recherche dans le référentiel de la DSI (une liste simple suffit)
-4. Le récapitulatif détaillé de fin de journée (garder seulement le score)
-5. La vue split de debug
+3. Le récapitulatif détaillé de fin de journée (garder seulement le score)
+4. La vue split de debug
 
 ### Bonus après le MVP (si le temps le permet)
 Journée 3, courte narration entre les journées (conséquences métier), mode révision des erreurs, animations et sons, déblocage progressif des niveaux.
@@ -175,8 +180,7 @@ Répartition naturelle du travail :
 - **Accessibilité** :
   - respecter la taille de texte du système ;
   - ne jamais coder une décision uniquement par la couleur (ajouter icône et texte) ;
-  - contrastes AA et libellés lisibles par les lecteurs d'écran sur les actions ;
-  - une option « timer désactivé ou allongé ».
+  - contrastes AA et libellés lisibles par les lecteurs d'écran sur les actions.
 - **Éthique du contenu** :
   - entreprise fictive (**Nordaxis**) et domaines en `.example`, un nom de domaine réservé ;
   - aucune marque ni aucun logo réels, aucun lien cliquable vers l'extérieur ;

@@ -90,6 +90,7 @@ flutter:
 
   assets:
     - assets/scenarios/user/
+    - assets/scenarios/dsi/
 
   fonts:
     - family: SpaceGrotesk
