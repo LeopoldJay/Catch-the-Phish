@@ -39,6 +39,10 @@ void main() {
         expect(emails, isNotEmpty);
       });
 
+      test('le quota est atteignable', () {
+        expect(scenario.requiredQuota, inInclusiveRange(1, emails.length));
+      });
+
       test('les identifiants des emails sont uniques', () {
         final ids = emails.map((email) => email.id).toList();
         expect(ids.toSet().length, ids.length);
@@ -117,6 +121,43 @@ void main() {
       expect(legit.pointsFor(Decision.accept), 1);
       expect(legit.pointsFor(Decision.report), -1);
       expect(tutorial.maxScore, 8);
+    });
+  });
+
+  group('journée 1', () {
+    test('se joue en 7 minutes, avec le code de la DSI', () {
+      expect(day1.versionCode, 'journee-1 · v1');
+      expect(day1.day, 1);
+      expect(day1.timeLimit, const Duration(minutes: 7));
+      expect(day1.requiredQuota, 6);
+    });
+
+    test('reprend les décisions du contenu validé', () {
+      expect(day1.emails.map((email) => email.expectedDecision), [
+        Decision.accept,
+        Decision.report,
+        Decision.accept,
+        Decision.report,
+        Decision.accept,
+        Decision.report,
+        Decision.accept,
+      ]);
+      expect(day1.maxScore, 10);
+    });
+
+    test("cite l'annuaire dans l'ordre du tutoriel", () {
+      final contacts = {
+        for (final email in day1.emails)
+          for (final rule in email.rules)
+            if (rule.id.startsWith('A')) rule.id: rule.title,
+      };
+      expect(contacts, {
+        'A1': 'Sophie Laurent',
+        'A2': 'Marc Petit',
+        'A3': 'Claire Martin',
+        'A6': 'Léa Moreau',
+        'A7': 'Papeterie Durand',
+      });
     });
   });
 }

@@ -231,6 +231,44 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  group('le timer écoulé termine la journée', () {
+    Future<TestClock> startTimedDay(WidgetTester tester) async {
+      final clock = TestClock();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: InboxScreen(scenario: timedDay, clock: () => clock.now),
+        ),
+      );
+      return clock;
+    }
+
+    Future<void> letTimeRunOut(WidgetTester tester, TestClock clock) async {
+      clock.advance(const Duration(minutes: 5));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('depuis la boîte de réception', (tester) async {
+      final clock = await startTimedDay(tester);
+      await letTimeRunOut(tester, clock);
+
+      expect(find.text('Temps écoulé : journée terminée'), findsOneWidget);
+      expect(find.text('0/4 · non atteint'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('depuis un email ouvert', (tester) async {
+      final clock = await startTimedDay(tester);
+      await _tap(tester, 'Claire Martin');
+      await letTimeRunOut(tester, clock);
+
+      expect(find.text('Temps écoulé : journée terminée'), findsOneWidget);
+      // Un seul récapitulatif, même si la boîte en dessous a aussi son timer.
+      expect(find.text(timedDay.title), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
   testWidgets('un faux positif montre sa conséquence métier', (tester) async {
     await _openInbox(tester);
     await _tap(tester, 'Claire Martin');
@@ -267,7 +305,7 @@ void main() {
 
     expect(find.text(tutorial.title), findsOneWidget);
     expect(find.text('+8'), findsOneWidget);
-    expect(find.text('5/5 traités'), findsOneWidget);
+    expect(find.text('5/5 · atteint'), findsOneWidget);
 
     await _tap(tester, 'Rejouer la journée');
 
@@ -300,7 +338,7 @@ void main() {
     await _openInbox(tester);
     await _tap(tester, 'Terminer la journée');
 
-    expect(find.text('0/5 traités'), findsOneWidget);
+    expect(find.text('0/5 · non atteint'), findsOneWidget);
     expect(find.text('5 emails'), findsOneWidget);
   });
 

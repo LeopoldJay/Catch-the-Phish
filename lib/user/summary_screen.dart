@@ -52,9 +52,11 @@ class SummaryScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: 4,
                           children: [
-                            const Text(
-                              'Journée terminée',
-                              style: TextStyle(
+                            Text(
+                              game.timerExpired
+                                  ? 'Temps écoulé : journée terminée'
+                                  : 'Journée terminée',
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: MailColors.textMuted,
                               ),
@@ -80,8 +82,9 @@ class SummaryScreen extends StatelessWidget {
                               child: StatCard(
                                 label: 'Quota',
                                 value:
-                                    '${game.treatedCount}/${emails.length} '
-                                    'traités',
+                                    '${game.treatedCount}/'
+                                    '${scenario.requiredQuota} · '
+                                    '${game.quotaReached ? 'atteint' : 'non atteint'}',
                               ),
                             ),
                             Expanded(

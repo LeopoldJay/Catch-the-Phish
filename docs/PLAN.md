@@ -65,7 +65,8 @@ flowchart LR
 ```
 UserScenario  (part de l'Utilisateur — table scenario_utilisateur)
  ├─ id, version, day (0 = tutoriel), title, time_limit_seconds (null = sans timer)
- ├─ difficulty, required_quota          (prévus, pas encore dans le JSON)
+ ├─ required_quota (emails à traiter ; l'atteindre ne termine pas la journée)
+ ├─ difficulty                          (prévu, pas encore dans le JSON)
  └─ emails[]
      ├─ id, time ("08:12"), sender {name, address}, subject
      ├─ body[] (paragraphes ; un lien est aussi un paragraphe), links[], attachments[]

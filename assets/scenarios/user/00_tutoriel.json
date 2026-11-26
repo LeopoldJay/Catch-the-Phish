@@ -4,6 +4,7 @@
   "day": 0,
   "title": "Journée 0 — Tutoriel",
   "time_limit_seconds": null,
+  "required_quota": 5,
   "emails": [
     {
       "id": "e1",

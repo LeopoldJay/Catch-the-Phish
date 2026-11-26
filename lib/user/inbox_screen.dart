@@ -10,19 +10,31 @@ import 'user_scenario.dart';
 
 /// La boîte de réception d'une journée. Le score vit sur ce téléphone.
 class InboxScreen extends StatefulWidget {
-  const InboxScreen({super.key, required this.scenario, this.pseudo});
+  const InboxScreen({
+    super.key,
+    required this.scenario,
+    this.pseudo,
+    this.clock,
+  });
 
   final UserScenario scenario;
 
   /// `null` : partie jouée sans envoi des résultats.
   final String? pseudo;
 
+  /// L'heure actuelle, remplaçable dans les tests.
+  final DateTime Function()? clock;
+
   @override
   State<InboxScreen> createState() => _InboxScreenState();
 }
 
 class _InboxScreenState extends State<InboxScreen> {
-  late final _game = Game(widget.scenario, pseudo: widget.pseudo);
+  late final _game = Game(
+    widget.scenario,
+    pseudo: widget.pseudo,
+    clock: widget.clock,
+  );
 
   @override
   void dispose() {
@@ -32,6 +44,12 @@ class _InboxScreenState extends State<InboxScreen> {
 
   void _open(Widget screen) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+
+  /// Fin de la journée, par le bouton ou par le timer.
+  void _finishDay() {
+    _game.finish();
+    _open(SummaryScreen(game: _game));
   }
 
   @override
@@ -58,7 +76,7 @@ class _InboxScreenState extends State<InboxScreen> {
                         'Quitter',
                         onPressed: () => Navigator.of(context).maybePop(),
                       ),
-                      TimerPill(game: _game),
+                      TimerPill(game: _game, onTimeUp: _finishDay),
                     ],
                   ),
                 ),
@@ -87,7 +105,7 @@ class _InboxScreenState extends State<InboxScreen> {
                                     label: 'Quota',
                                     value:
                                         '${_game.treatedCount}/'
-                                        '${scenario.emails.length}',
+                                        '${scenario.requiredQuota}',
                                   ),
                                 ),
                                 Expanded(
@@ -141,10 +159,7 @@ class _InboxScreenState extends State<InboxScreen> {
                       MailTextButton(
                         'Terminer la journée',
                         fontSize: 16,
-                        onPressed: () {
-                          _game.finish();
-                          _open(SummaryScreen(game: _game));
-                        },
+                        onPressed: _finishDay,
                       ),
                     ],
                   ),

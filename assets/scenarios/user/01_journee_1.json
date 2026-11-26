@@ -1,0 +1,260 @@
+{
+  "id": "journee-1",
+  "version": 1,
+  "day": 1,
+  "title": "Journée 1",
+  "time_limit_seconds": 420,
+  "required_quota": 6,
+  "emails": [
+    {
+      "id": "e1",
+      "time": "08:05",
+      "sender": {
+        "name": "Léa Moreau",
+        "address": "l.moreau@nordaxis.example"
+      },
+      "subject": "Présentation : nouvelle assistante achats",
+      "body": [
+        "Bonjour à toutes et à tous,",
+        "Je viens de rejoindre le service achats en tant qu'assistante. Je m'occuperai notamment des commandes de fournitures de bureau, qui passent par la plateforme achats.",
+        "N'hésitez pas à me contacter au poste 1152 si vous avez une question sur une commande.",
+        "Au plaisir de vous rencontrer,\nLéa Moreau — Service achats"
+      ],
+      "links": [],
+      "attachments": [],
+      "category": "Légitime",
+      "expected_decision": "accept",
+      "explanation": "Léa Moreau vient d'arriver : elle figure dans l'annuaire du jour avec exactement cette adresse. Un nom qu'on ne connaît pas n'est pas un signal d'alerte en soi. Le bon réflexe est de demander à la DSI de vérifier l'annuaire, pas de signaler par principe.",
+      "business_consequence": "Le compte de Léa a été suspendu par précaution le temps de l'enquête : elle n'a pas pu passer les commandes de la semaine et le service achats a pris du retard.",
+      "referential_rules": [
+        {
+          "id": "A6",
+          "title": "Léa Moreau"
+        },
+        {
+          "id": "D1",
+          "title": "nordaxis.example"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "time": "08:31",
+      "sender": {
+        "name": "Marc Petit",
+        "address": "partage@nordaxis-docs.example"
+      },
+      "subject": "Marc Petit vous a partagé un document : Budget 2027",
+      "body": [
+        "Bonjour,",
+        "Marc Petit vous a partagé le document « Budget 2027 — version finale ». Ce document expire dans 48 heures.",
+        "Pour le consulter, connectez-vous avec vos identifiants Nordaxis :",
+        "http://nordaxis-docs.example/partage/budget-2027",
+        "Service de partage de documents"
+      ],
+      "links": [
+        "http://nordaxis-docs.example/partage/budget-2027"
+      ],
+      "attachments": [],
+      "category": "Faux partage de document (vol d'identifiants)",
+      "expected_decision": "report",
+      "explanation": "Le nom « Marc Petit » est bien celui du directeur financier, mais l'adresse vient de nordaxis-docs.example, un domaine qui imite le nom de l'entreprise (S1). Les documents internes se partagent uniquement par l'intranet (P5). La page demande vos identifiants : c'est une fausse page de connexion, et la DSI ne demande jamais de mot de passe (P1). N'importe qui peut écrire le nom qu'il veut : seule l'adresse compte.",
+      "business_consequence": null,
+      "referential_rules": [
+        {
+          "id": "P5",
+          "title": "Partage de documents"
+        },
+        {
+          "id": "P1",
+          "title": "Mots de passe"
+        },
+        {
+          "id": "S1",
+          "title": "Domaine imité"
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "time": "08:52",
+      "sender": {
+        "name": "Marc Petit",
+        "address": "m.petit@nordaxis.example"
+      },
+      "subject": "Notes de frais : dernier délai vendredi",
+      "body": [
+        "Bonjour,",
+        "La clôture comptable du trimestre a lieu vendredi. Les notes de frais déposées après cette date seront remboursées le mois suivant.",
+        "Le dépôt se fait comme d'habitude sur l'intranet :",
+        "https://intranet.nordaxis.example/finance/notes-de-frais",
+        "Merci à tous,\nMarc Petit — Directeur financier"
+      ],
+      "links": [
+        "https://intranet.nordaxis.example/finance/notes-de-frais"
+      ],
+      "attachments": [],
+      "category": "Légitime",
+      "expected_decision": "accept",
+      "explanation": "Cette fois, l'adresse est exactement celle de l'annuaire, et le lien mène à l'intranet officiel. Il y a une date limite, mais aucune menace ni aucune demande d'identifiants : une échéance normale de comptabilité. Comparer avec l'email précédent montre que c'est l'adresse qui fait la différence, pas le nom.",
+      "business_consequence": "La sécurité a bloqué le message du directeur financier : plusieurs équipes ont raté la clôture et leurs notes de frais ont été remboursées avec un mois de retard.",
+      "referential_rules": [
+        {
+          "id": "A2",
+          "title": "Marc Petit"
+        },
+        {
+          "id": "D2",
+          "title": "intranet.nordaxis.example"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "time": "09:20",
+      "sender": {
+        "name": "Papeterie Durand",
+        "address": "commandes@papeterie-durand.example"
+      },
+      "subject": "Changement de nos coordonnées bancaires",
+      "body": [
+        "Bonjour,",
+        "Suite à un changement de banque, nos coordonnées bancaires sont modifiées à compter d'aujourd'hui. Merci d'effectuer le règlement de la facture en cours, d'un montant de 7 850 €, sur notre nouveau compte :",
+        "IBAN : XX76 0000 1111 2222 3333 4444 555",
+        "Pour toute question, vous pouvez joindre notre nouveau service comptable au 01 99 00 48 17.",
+        "Cordialement,\nPapeterie Durand — Service clients"
+      ],
+      "links": [],
+      "attachments": [],
+      "category": "Fraude au changement de RIB (fournisseur piraté)",
+      "expected_decision": "report",
+      "explanation": "L'adresse est bien celle de Papeterie Durand : la messagerie du fournisseur a sans doute été piratée. Un changement de coordonnées bancaires doit toujours être confirmé en appelant le numéro de l'annuaire, jamais celui donné dans l'email (P6) : ici, les deux numéros sont différents. Payer « dès aujourd'hui » sur un nouveau compte, c'est l'urgence qui empêche de vérifier (S3). Même un expéditeur authentique peut envoyer une fraude.",
+      "business_consequence": null,
+      "referential_rules": [
+        {
+          "id": "A7",
+          "title": "Papeterie Durand"
+        },
+        {
+          "id": "P6",
+          "title": "Changement de RIB"
+        },
+        {
+          "id": "S3",
+          "title": "Urgence ou secret"
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "time": "09:47",
+      "sender": {
+        "name": "Claire Martin",
+        "address": "c.martin@nordaxis.example"
+      },
+      "subject": "Document partagé : guide du télétravail",
+      "body": [
+        "Bonjour à toutes et à tous,",
+        "Le nouveau guide du télétravail est disponible. Il précise les jours possibles et le matériel fourni par l'entreprise.",
+        "Vous le trouverez dans l'espace documents de l'intranet :",
+        "https://intranet.nordaxis.example/documents/guide-teletravail",
+        "Bonne lecture,\nClaire Martin — Ressources humaines"
+      ],
+      "links": [
+        "https://intranet.nordaxis.example/documents/guide-teletravail"
+      ],
+      "attachments": [],
+      "category": "Légitime",
+      "expected_decision": "accept",
+      "explanation": "Comme l'email 2, c'est un partage de document. Mais celui-ci respecte la procédure : il passe par l'espace documents de l'intranet officiel (P5), vient de l'adresse de Claire Martin et ne demande aucune connexion particulière. C'est ce que fait un vrai partage.",
+      "business_consequence": "Le guide a été retiré le temps de l'analyse : les questions sur le télétravail ont afflué aux RH pendant deux jours.",
+      "referential_rules": [
+        {
+          "id": "A3",
+          "title": "Claire Martin"
+        },
+        {
+          "id": "D2",
+          "title": "intranet.nordaxis.example"
+        },
+        {
+          "id": "P5",
+          "title": "Partage de documents"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "time": "10:13",
+      "sender": {
+        "name": "Sécurité Nordaxis",
+        "address": "alerte@nordaxis.example.securite-connexion.example"
+      },
+      "subject": "Connexion inhabituelle à votre compte",
+      "body": [
+        "Bonjour,",
+        "Une connexion à votre compte a été détectée aujourd'hui à 03:12 depuis un appareil inconnu.",
+        "Si ce n'était pas vous, sécurisez immédiatement votre compte en vous reconnectant sur notre page sécurisée :",
+        "https://nordaxis.example.securite-connexion.example/compte",
+        "Sans action de votre part dans l'heure, votre compte sera suspendu par mesure de sécurité.",
+        "L'équipe Sécurité"
+      ],
+      "links": [
+        "https://nordaxis.example.securite-connexion.example/compte"
+      ],
+      "attachments": [],
+      "category": "Domaine trompeur (le vrai domaine est à la fin)",
+      "expected_decision": "report",
+      "explanation": "L'adresse commence par nordaxis.example, mais un domaine se lit à la fin : celui-ci appartient à securite-connexion.example, pas à Nordaxis (S5). Le « https » indique seulement que la connexion est chiffrée, pas que le site est honnête. Se « reconnecter » sur cette page reviendrait à donner son mot de passe, ce que la DSI ne demande jamais (P1), et la menace de suspension dans l'heure vise à faire agir sans vérifier (S3).",
+      "business_consequence": null,
+      "referential_rules": [
+        {
+          "id": "S5",
+          "title": "Vrai domaine en fin d'adresse"
+        },
+        {
+          "id": "P1",
+          "title": "Mots de passe"
+        },
+        {
+          "id": "S3",
+          "title": "Urgence ou secret"
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "time": "10:40",
+      "sender": {
+        "name": "Sophie Laurent",
+        "address": "s.laurent@nordaxis.example"
+      },
+      "subject": "Séminaire d'entreprise du 4 décembre",
+      "body": [
+        "Bonjour à toutes et à tous,",
+        "Le séminaire annuel de Nordaxis aura lieu le jeudi 4 décembre. Au programme : le bilan de l'année et les projets de 2027.",
+        "Merci d'indiquer votre présence sur l'intranet avant le 20 novembre :",
+        "https://intranet.nordaxis.example/evenements/seminaire",
+        "À très bientôt,\nSophie Laurent\nDirectrice générale"
+      ],
+      "links": [
+        "https://intranet.nordaxis.example/evenements/seminaire"
+      ],
+      "attachments": [],
+      "category": "Légitime",
+      "expected_decision": "accept",
+      "explanation": "Au tutoriel, une fausse Sophie Laurent écrivait depuis une messagerie gratuite. Ici, l'adresse est exactement celle de l'annuaire, le lien mène à l'intranet et rien n'est demandé à part une inscription. Avoir déjà vu une fraude au nom de la directrice ne rend pas suspects tous ses messages.",
+      "business_consequence": "Le message de la direction a été mis en quarantaine : une partie des employés n'a pas pu s'inscrire à temps et l'organisation du séminaire a dû être revue.",
+      "referential_rules": [
+        {
+          "id": "A1",
+          "title": "Sophie Laurent"
+        },
+        {
+          "id": "D2",
+          "title": "intranet.nordaxis.example"
+        }
+      ]
+    }
+  ]
+}

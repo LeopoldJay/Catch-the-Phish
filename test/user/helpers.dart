@@ -11,6 +11,7 @@ UserScenario loadScenario(String file) => UserScenario.fromJson(
 );
 
 final tutorial = loadScenario('00_tutoriel.json');
+final day1 = loadScenario('01_journee_1.json');
 
 /// Le tutoriel, mais en 5 minutes chrono.
 final timedDay = UserScenario(
@@ -19,6 +20,7 @@ final timedDay = UserScenario(
   day: 1,
   title: 'Journée test',
   emails: tutorial.emails,
+  requiredQuota: 4,
   timeLimit: const Duration(minutes: 5),
 );
 

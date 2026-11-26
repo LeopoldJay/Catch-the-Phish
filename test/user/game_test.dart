@@ -61,6 +61,34 @@ void main() {
     expect(Game(tutorial).remaining, isNull);
   });
 
+  test('le timer expire, mais pas pendant le feedback', () {
+    final clock = TestClock();
+    final game = Game(timedDay, clock: () => clock.now);
+
+    game.open(emails[0]);
+    clock.advance(const Duration(minutes: 4));
+    game.decide(emails[0], Decision.accept);
+    clock.advance(const Duration(minutes: 3)); // lecture du feedback
+    expect(game.timerExpired, isFalse);
+
+    game.resume();
+    clock.advance(const Duration(minutes: 1));
+    expect(game.timerExpired, isTrue);
+    expect(Game(tutorial).timerExpired, isFalse);
+  });
+
+  test('le quota compte les emails traités', () {
+    final game = Game(timedDay);
+
+    for (final email in emails.take(3)) {
+      game.decide(email, Decision.accept);
+    }
+    expect(game.quotaReached, isFalse);
+
+    game.decide(emails[3], Decision.report);
+    expect(game.quotaReached, isTrue);
+  });
+
   testWidgets('la pastille affiche le temps restant', (tester) async {
     final clock = TestClock();
     final game = Game(timedDay, clock: () => clock.now);
