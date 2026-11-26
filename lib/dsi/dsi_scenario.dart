@@ -78,7 +78,9 @@ class DsiScenario {
             title: item['name'] as String,
             detail: [
               item['email'] as String,
-              if (item['phone'] case final String phone) phone,
+              // Espaces insécables : un numéro ne se coupe pas en fin de ligne.
+              if (item['phone'] case final String phone)
+                phone.replaceAll(' ', '\u00A0'),
             ].join(' · '),
             text: item['role'] as String,
             isNew: item['is_new'] as bool? ?? false,

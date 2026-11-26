@@ -6,7 +6,9 @@ import 'package:catch_the_phish/app.dart';
 import 'package:catch_the_phish/screens/user_screen.dart';
 import 'package:catch_the_phish/user/inbox_screen.dart';
 import 'package:catch_the_phish/user/mail_theme.dart';
+import 'package:catch_the_phish/user/mail_widgets.dart';
 import 'package:catch_the_phish/user/result_outbox.dart';
+import 'package:catch_the_phish/user/summary_screen.dart';
 import 'package:catch_the_phish/user/user_scenario.dart';
 import 'package:catch_the_phish/user/user_scenario_repository.dart';
 
@@ -39,6 +41,14 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text(text));
   await tester.pumpAndSettle();
+}
+
+/// « Terminer la journée », confirmé s'il reste des emails non traités.
+Future<void> _endDay(WidgetTester tester) async {
+  await _tap(tester, 'Terminer la journée');
+  if (find.text('Terminer la journée ?').evaluate().isNotEmpty) {
+    await _tap(tester, 'Terminer');
+  }
 }
 
 /// L'écran du pseudo, avec le tutoriel comme seule journée et un faux envoi
@@ -325,15 +335,32 @@ void main() {
     expect(find.text(_emails.first.businessConsequence!), findsOneWidget);
   });
 
+  testWidgets('un phishing accepté est signalé comme faux négatif', (
+    tester,
+  ) async {
+    await _openInbox(tester);
+    await _tap(tester, 'Support Informatique');
+    await _tap(tester, 'Accepter');
+
+    expect(find.textContaining('Faux négatif'), findsOneWidget);
+    expect(find.textContaining('Faux positif'), findsNothing);
+  });
+
   testWidgets("l'adresse de l'expéditeur est dans les détails", (tester) async {
     await _openInbox(tester);
     await _tap(tester, 'Support Informatique');
 
-    expect(find.text('support@n0rdaxis.example'), findsNothing);
+    expect(
+      find.text(breakableAddress('support@n0rdaxis.example')),
+      findsNothing,
+    );
 
     await _tap(tester, 'Détails');
 
-    expect(find.text('support@n0rdaxis.example'), findsOneWidget);
+    expect(
+      find.text(breakableAddress('support@n0rdaxis.example')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('on joue tout le tutoriel sans faute', (tester) async {
@@ -364,14 +391,14 @@ void main() {
     testWidgets('est envoyé, une fois par partie', (tester) async {
       final sender = FakeSender();
       await _startTutorial(tester, pseudo: 'renard42', sender: sender);
-      await _tap(tester, 'Terminer la journée');
+      await _endDay(tester);
 
       expect(find.text('Résultats envoyés'), findsOneWidget);
       expect(sender.sent.single['pseudo'], 'renard42');
       expect(sender.sent.single['scenario_id'], 'tutoriel');
 
       await _tap(tester, 'Rejouer la journée');
-      await _tap(tester, 'Terminer la journée');
+      await _endDay(tester);
 
       expect(sender.sent, hasLength(2));
       expect(sender.sent[1]['id'], isNot(sender.sent[0]['id']));
@@ -380,7 +407,7 @@ void main() {
     testWidgets("attend sur le téléphone si l'envoi échoue", (tester) async {
       final sender = FakeSender()..online = false;
       await _startTutorial(tester, pseudo: 'renard42', sender: sender);
-      await _tap(tester, 'Terminer la journée');
+      await _endDay(tester);
 
       expect(
         find.text('Résultats enregistrés : envoi au prochain lancement'),
@@ -396,7 +423,7 @@ void main() {
     testWidgets("n'est pas envoyé sans pseudo", (tester) async {
       final sender = FakeSender();
       await _startTutorial(tester, sender: sender);
-      await _tap(tester, 'Terminer la journée');
+      await _endDay(tester);
 
       expect(find.text('Partie sans envoi des résultats'), findsOneWidget);
       expect(sender.sent, isEmpty);
@@ -412,7 +439,7 @@ void main() {
     await _tap(tester, 'Jouer sans envoyer mes résultats');
     await _tap(tester, tutorial.title);
     await _tap(tester, 'Top départ');
-    await _tap(tester, 'Terminer la journée');
+    await _endDay(tester);
     // Le retour système d'Android (bouton ou geste).
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -425,10 +452,23 @@ void main() {
     tester,
   ) async {
     await _openInbox(tester);
-    await _tap(tester, 'Terminer la journée');
+    await _endDay(tester);
 
     expect(find.text('0/5 · non atteint'), findsOneWidget);
     expect(find.text('5 emails'), findsOneWidget);
+    // Un email non traité n'est pas compté comme une erreur.
+    expect(find.textContaining('correct'), findsNothing);
+    expect(find.text('non traité'), findsWidgets);
+  });
+
+  testWidgets('terminer la journée demande confirmation', (tester) async {
+    await _openInbox(tester);
+    await _tap(tester, 'Terminer la journée');
+    expect(find.text('5 emails ne sont pas traités.'), findsOneWidget);
+
+    await _tap(tester, 'Continuer');
+    expect(find.text('Boîte de réception'), findsOneWidget);
+    expect(find.byType(SummaryScreen), findsNothing);
   });
 
   testWidgets("l'Utilisateur tient sur un petit écran avec un texte agrandi", (
@@ -451,7 +491,7 @@ void main() {
     await _tap(tester, 'Accepter');
     await _tap(tester, 'Email suivant');
     await _tap(tester, '‹ Boîte');
-    await _tap(tester, 'Terminer la journée');
+    await _endDay(tester);
 
     expect(tester.takeException(), isNull);
   });

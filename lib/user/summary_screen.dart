@@ -70,7 +70,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
         _ResultRow(
           label: 'Non traités',
           value: '$untreated email${untreated > 1 ? 's' : ''}',
-          ok: false,
+          ok: null,
         ),
     ];
 
@@ -220,13 +220,17 @@ class _SummaryScreenState extends State<SummaryScreen> {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
-  /// « 1/2 corrects » pour une catégorie d'emails.
+  /// « 1/2 corrects » pour une catégorie d'emails. Seuls les emails traités
+  /// comptent : les autres sont dans la ligne « Non traités ».
   Widget _categoryRow(String category) {
-    final inCategory = game.scenario.emails.where(
-      (email) => email.category == category,
+    final treated = game.scenario.emails.where(
+      (email) => email.category == category && game.decisionFor(email) != null,
     );
-    final total = inCategory.length;
-    final correct = inCategory.where(game.isCorrect).length;
+    final total = treated.length;
+    if (total == 0) {
+      return _ResultRow(label: category, value: 'non traité', ok: null);
+    }
+    final correct = treated.where(game.isCorrect).length;
 
     return _ResultRow(
       label: category,
@@ -291,7 +295,9 @@ class _ResultRow extends StatelessWidget {
 
   final String label;
   final String value;
-  final bool ok;
+
+  /// `true` en vert, `false` en rouge, `null` en gris (non traité).
+  final bool? ok;
 
   @override
   Widget build(BuildContext context) {
@@ -313,7 +319,11 @@ class _ResultRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: ok ? MailColors.acceptTagText : MailColors.reportTagText,
+                color: switch (ok) {
+                  true => MailColors.acceptTagText,
+                  false => MailColors.reportTagText,
+                  null => MailColors.textMuted,
+                },
               ),
             ),
           ),

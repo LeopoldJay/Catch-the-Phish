@@ -268,3 +268,10 @@ class MailBottomBar extends StatelessWidget {
     );
   }
 }
+
+/// Une adresse email qui ne se coupe qu'après « @ » ou avant un « . »,
+/// jamais au tiret : le domaine reste lisible d'un bloc.
+String breakableAddress(String address) => address
+    .replaceAll('@', '@\u200B')
+    .replaceAll('.', '\u200B.')
+    .replaceAll('-', '-\u2060');
