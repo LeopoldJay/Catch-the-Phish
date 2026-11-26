@@ -55,6 +55,42 @@ class _InboxScreenState extends State<InboxScreen> {
     _open(SummaryScreen(game: _game, outbox: widget.outbox));
   }
 
+  /// « Terminer la journée » avec des emails non traités : on demande
+  /// confirmation, ils ne rapporteront aucun point.
+  Future<void> _confirmFinish() async {
+    final untreated = _game.scenario.emails.length - _game.treatedCount;
+    if (untreated == 0) {
+      _finishDay();
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Theme(
+        data: mailTheme,
+        child: AlertDialog(
+          scrollable: true,
+          title: const Text('Terminer la journée ?'),
+          content: Text(
+            untreated > 1
+                ? '$untreated emails ne sont pas traités.'
+                : '1 email n\'est pas traité.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Continuer'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Terminer'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if ((confirmed ?? false) && mounted) _finishDay();
+  }
+
   /// Quitter abandonne la journée : on demande confirmation. Le timer
   /// continue pendant la question.
   Future<void> _confirmQuit() async {
@@ -63,6 +99,7 @@ class _InboxScreenState extends State<InboxScreen> {
       builder: (context) => Theme(
         data: mailTheme,
         child: AlertDialog(
+          scrollable: true,
           title: const Text('Quitter la journée ?'),
           content: const Text(
             'La partie en cours sera perdue et aucun résultat ne sera envoyé.',
@@ -207,7 +244,7 @@ class _InboxScreenState extends State<InboxScreen> {
                       MailTextButton(
                         'Terminer la journée',
                         fontSize: 16,
-                        onPressed: _finishDay,
+                        onPressed: _confirmFinish,
                       ),
                     ],
                   ),

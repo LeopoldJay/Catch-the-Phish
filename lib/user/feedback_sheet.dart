@@ -29,6 +29,7 @@ class FeedbackSheet extends StatelessWidget {
     final correct = decision == email.expectedDecision;
     final color = correct ? MailColors.good : MailColors.bad;
     final falsePositive = !email.isPhishing && decision == Decision.report;
+    final falseNegative = email.isPhishing && decision == Decision.accept;
     const bodyStyle = TextStyle(fontSize: 15.5, height: 1.5);
 
     return Stack(
@@ -125,6 +126,26 @@ class FeedbackSheet extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (falseNegative)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDECEC),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Text(
+                          "Faux négatif : c'était un phishing, et vous "
+                          "l'avez laissé passer.",
+                          style: TextStyle(
+                            fontSize: 15,
+                            height: 1.45,
+                            color: Color(0xFF8A1C1C),
+                          ),
+                        ),
+                      ),
                     if (falsePositive)
                       Container(
                         padding: const EdgeInsets.symmetric(

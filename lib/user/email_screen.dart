@@ -331,7 +331,7 @@ class _DetailLine extends StatelessWidget {
         ),
         Expanded(
           child: Text(
-            value,
+            breakableAddress(value),
             style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 13.5),
           ),
         ),
