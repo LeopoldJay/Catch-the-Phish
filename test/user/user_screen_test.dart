@@ -153,15 +153,46 @@ void main() {
     expect(find.text('Impossible de charger les journées.'), findsOneWidget);
   });
 
-  testWidgets("quitter la boîte ramène au choix de la journée", (tester) async {
-    await _startTutorial(tester);
+  testWidgets("quitter la boîte, une fois confirmé, ramène au choix de la "
+      "journée", (tester) async {
+    final sender = FakeSender();
+    await _startTutorial(tester, pseudo: 'renard42', sender: sender);
     await _tap(tester, 'Quitter');
+
+    expect(find.text('Quitter la journée ?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Quitter'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.byType(InboxScreen), findsNothing);
     expect(
       find.text('Choisissez la même journée que votre binôme.'),
       findsOneWidget,
     );
+    // Une partie abandonnée n'envoie aucun résultat.
+    expect(sender.sent, isEmpty);
+  });
+
+  testWidgets('« Continuer » garde la journée en cours', (tester) async {
+    await _startTutorial(tester);
+    await _tap(tester, 'Quitter');
+    await _tap(tester, 'Continuer');
+
+    expect(find.text('Quitter la journée ?'), findsNothing);
+    expect(find.byType(InboxScreen), findsOneWidget);
+  });
+
+  testWidgets('le retour Android demande aussi confirmation', (tester) async {
+    await _startTutorial(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quitter la journée ?'), findsOneWidget);
+    expect(find.byType(InboxScreen), findsOneWidget);
   });
 
   testWidgets("le clavier ne revient pas au retour sur l'écran du pseudo", (
